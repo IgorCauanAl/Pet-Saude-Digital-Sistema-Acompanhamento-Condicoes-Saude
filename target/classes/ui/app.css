@@ -1,0 +1,788 @@
+.root {
+    -cor-fundo: #F8FAFC;
+    -cor-superficie: #FFFFFF;
+    -cor-borda: #E2E8F0;
+    -cor-borda-forte: #CBD5E1;
+    -cor-texto: #0F172A;
+    -cor-texto-sec: #475569;
+    -cor-texto-muted: #64748B;
+    -cor-texto-desabilitado: #94A3B8;
+
+    -cor-primaria: #1551B6;
+    -cor-primaria-hover: #103F8E;
+    -cor-primaria-soft: #EBF2FD;
+
+    -cor-sucesso: #15803D;
+    -cor-sucesso-bg: #ECFDF5;
+    -cor-sucesso-borda: #BBF7D0;
+
+    -cor-erro: #B91C1C;
+    -cor-erro-bg: #FEF2F2;
+    -cor-erro-borda: #FECACA;
+
+    -cor-alerta: #B45309;
+    -cor-alerta-bg: #FFFBEB;
+    -cor-alerta-borda: #FDE68A;
+
+    -cor-info: #1D4ED8;
+    -cor-info-bg: #EFF6FF;
+    -cor-info-borda: #BFDBFE;
+
+    -cor-neutro-bg: #F1F5F9;
+
+    -fx-font-family: "Inter", "Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: -cor-fundo;
+}
+
+/* Barra superior */
+.topbar {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: transparent transparent -cor-borda transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 12 24 12 24;
+}
+
+.logo-box {
+    -fx-background-color: -cor-primaria;
+    -fx-background-radius: 8;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-max-width: 30;
+    -fx-max-height: 30;
+    -fx-alignment: center;
+}
+
+.brand-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+}
+
+.brand-link {
+    -fx-background-color: transparent;
+    -fx-padding: 2 4 2 4;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+    -fx-cursor: hand;
+}
+
+.brand-link:hover {
+    -fx-text-fill: -cor-primaria;
+}
+
+.breadcrumb-atual {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+}
+
+.pill-status {
+    -fx-background-color: -cor-fundo;
+    -fx-border-color: -cor-borda;
+    -fx-border-radius: 999;
+    -fx-background-radius: 999;
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 12px;
+    -fx-text-fill: -cor-texto-sec;
+}
+
+/* Tipografia de pagina */
+.page-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+}
+
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+}
+
+.page-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -cor-texto-muted;
+}
+
+/* Superficies e cards */
+.card {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 18 20 18 20;
+}
+
+.card-tabela {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 0;
+}
+
+.card-kpi {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 14 16 14 16;
+}
+
+.kpi-icon-box {
+    -fx-background-color: -cor-primaria-soft;
+    -fx-background-radius: 8;
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-max-width: 34;
+    -fx-max-height: 34;
+    -fx-alignment: center;
+}
+
+.kpi-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -cor-texto-muted;
+}
+
+.kpi-value {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+}
+
+.kpi-sub {
+    -fx-font-size: 11px;
+    -fx-text-fill: -cor-texto-muted;
+}
+
+/* Cards de condicao de saude (Tela 1) */
+.condicao-card {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 28 20 28 20;
+    -fx-alignment: center-left;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+    -fx-cursor: hand;
+}
+
+.condicao-card:hover {
+    -fx-border-color: -cor-primaria;
+    -fx-background-color: -cor-fundo;
+}
+
+.condicao-card-selecionado {
+    -fx-background-color: -cor-primaria-soft;
+    -fx-border-color: -cor-primaria;
+    -fx-border-width: 1.5;
+    -fx-text-fill: -cor-texto;
+}
+
+.condicao-card-selecionado:hover {
+    -fx-background-color: -cor-primaria-soft;
+    -fx-border-color: -cor-primaria-hover;
+}
+
+.condicao-card:disabled {
+    -fx-opacity: 1.0;
+    -fx-background-color: #FAFCFE;
+    -fx-border-color: #EDF2F7;
+    -fx-text-fill: #CBD5E1;
+    -fx-cursor: default;
+}
+
+.action-bar-card {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 16 20 16 20;
+}
+
+/* Banners de estado */
+.banner-info {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14 10 14;
+}
+
+.banner-processado {
+    -fx-background-color: -cor-info-bg;
+    -fx-border-color: -cor-info-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14 10 14;
+}
+
+.banner-texto {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -cor-texto;
+}
+
+.banner-aviso {
+    -fx-background-color: -cor-alerta-bg;
+    -fx-border-color: -cor-alerta-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 11 14 11 14;
+}
+
+/* Botoes */
+.btn-primary {
+    -fx-background-color: -cor-primaria;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-padding: 9 16 9 16;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: -cor-primaria-hover;
+}
+
+.btn-primary:disabled {
+    -fx-background-color: #CBD5E1;
+    -fx-text-fill: #64748B;
+    -fx-cursor: default;
+}
+
+.btn-secondary {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda-forte;
+    -fx-border-width: 1;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-text-fill: -cor-texto;
+    -fx-font-size: 13px;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: -cor-neutro-bg;
+}
+
+.btn-secondary:disabled {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: -cor-borda;
+    -fx-text-fill: -cor-texto-desabilitado;
+    -fx-cursor: default;
+}
+
+.btn-export-xlsx {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-sucesso-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-text-fill: -cor-sucesso;
+    -fx-font-size: 13px;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+
+.btn-export-xlsx:hover {
+    -fx-background-color: -cor-sucesso-bg;
+}
+
+.btn-export-xlsx:disabled {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: -cor-borda;
+    -fx-text-fill: -cor-texto-desabilitado;
+    -fx-cursor: default;
+}
+
+.btn-export-pdf {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-erro-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-text-fill: -cor-erro;
+    -fx-font-size: 13px;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+
+.btn-export-pdf:hover {
+    -fx-background-color: -cor-erro-bg;
+}
+
+.btn-export-pdf:disabled {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: -cor-borda;
+    -fx-text-fill: -cor-texto-desabilitado;
+    -fx-cursor: default;
+}
+
+.btn-ghost {
+    -fx-background-color: transparent;
+    -fx-text-fill: -cor-texto-sec;
+    -fx-font-size: 13px;
+    -fx-padding: 8 12 8 12;
+    -fx-cursor: hand;
+}
+
+.btn-ghost:hover {
+    -fx-text-fill: -cor-texto;
+    -fx-background-color: -cor-neutro-bg;
+    -fx-background-radius: 7;
+}
+
+/* Campo de caminho do arquivo e busca */
+.file-path-box {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 8 12 8 12;
+    -fx-alignment: center-left;
+}
+
+.file-path-text {
+    -fx-text-fill: -cor-texto;
+    -fx-font-size: 12.5px;
+}
+
+.file-path-placeholder {
+    -fx-text-fill: -cor-texto-desabilitado;
+    -fx-font-size: 12.5px;
+}
+
+/* Tabela limpa */
+.table-view {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 0;
+}
+
+.table-view:focused {
+    -fx-background-color: -cor-superficie;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -cor-fundo;
+    -fx-border-color: transparent transparent -cor-borda transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent #E2E8F0 #E2E8F0 transparent;
+    -fx-border-width: 0 1 1 0;
+    -fx-size: 36;
+}
+
+.table-view .column-header .label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+    -fx-alignment: center-left;
+    -fx-padding: 0 8 0 8;
+}
+
+.table-view .table-row-cell {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: transparent transparent #F1F5F9 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-cell-size: 40;
+}
+
+.table-view .table-row-cell:odd {
+    -fx-background-color: #FCFDFF;
+}
+
+.table-view .table-row-cell:hover {
+    -fx-background-color: #F1F5F9;
+}
+
+.table-view .table-row-cell:selected {
+    -fx-background-color: -cor-primaria-soft;
+}
+
+.table-view .table-row-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+}
+
+.table-view .table-cell {
+    -fx-border-width: 0;
+    -fx-padding: 0 8 0 8;
+    -fx-font-size: 12px;
+    -fx-text-fill: -cor-texto;
+    -fx-alignment: center-left;
+}
+
+/* Estado vazio */
+.empty-icon-box {
+    -fx-background-color: -cor-fundo;
+    -fx-border-color: -cor-borda-forte;
+    -fx-border-style: dashed;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-min-width: 56;
+    -fx-min-height: 56;
+    -fx-max-width: 56;
+    -fx-max-height: 56;
+    -fx-alignment: center;
+}
+
+.empty-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+}
+
+.empty-subtitle {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -cor-texto-muted;
+}
+
+/* Rodape */
+.footer-bar {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 8 24 8 24;
+}
+
+.footer-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -cor-texto-muted;
+}
+
+/* ===== Tela de Preenchimento Manual (Mestre-Detalhe) ===== */
+.manual-sidebar {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.manual-sidebar-header {
+    -fx-border-color: transparent transparent -cor-borda transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 14 14 12 14;
+}
+
+.manual-sidebar-footer {
+    -fx-border-color: -cor-borda transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 10 14 10 14;
+    -fx-background-color: -cor-fundo;
+    -fx-background-radius: 0 0 10 10;
+}
+
+.patient-list {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 6;
+}
+
+.patient-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 3 2 3 2;
+    -fx-border-width: 0;
+    -fx-cursor: hand;
+}
+
+.patient-list .list-cell:empty {
+    -fx-cursor: default;
+}
+
+.patient-card-item {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 3;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 10 12 10 10;
+}
+
+.patient-list .list-cell:filled:hover .patient-card-item {
+    -fx-background-color: -cor-fundo;
+}
+
+.patient-list .list-cell:filled:selected .patient-card-item {
+    -fx-background-color: -cor-primaria-soft;
+    -fx-border-color: transparent transparent transparent -cor-primaria;
+    -fx-border-width: 0 0 0 3;
+}
+
+.patient-item-nome {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+}
+
+.patient-item-meta {
+    -fx-font-size: 11px;
+    -fx-text-fill: -cor-texto-muted;
+}
+
+/* Botao de filtro compacto da sidebar */
+.btn-chip {
+    -fx-background-color: -cor-neutro-bg;
+    -fx-text-fill: -cor-texto-sec;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 999;
+    -fx-padding: 4 10 4 10;
+    -fx-cursor: hand;
+}
+
+.btn-chip:hover {
+    -fx-background-color: -cor-borda;
+}
+
+.btn-chip-ativo {
+    -fx-background-color: -cor-primaria-soft;
+    -fx-text-fill: -cor-primaria;
+    -fx-border-color: -cor-info-borda;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+}
+
+/* Painel direito (formulario) */
+.manual-editor-card {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.patient-context-header {
+    -fx-background-color: -cor-fundo;
+    -fx-background-radius: 10 10 0 0;
+    -fx-border-color: transparent transparent -cor-borda transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 16 20 14 20;
+}
+
+.patient-context-nome {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+}
+
+.mini-progress {
+    -fx-pref-height: 6;
+    -fx-min-height: 6;
+    -fx-max-height: 6;
+}
+
+.mini-progress .track {
+    -fx-background-color: -cor-borda;
+    -fx-background-radius: 999;
+}
+
+.mini-progress .bar {
+    -fx-background-color: -cor-primaria;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+}
+
+.form-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.form-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.form-section-card {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 14 16 16 16;
+}
+
+.consulta-row-card {
+    -fx-background-color: -cor-fundo;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12 14 12 14;
+}
+
+.consulta-row-title {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-primaria;
+}
+
+.form-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto-sec;
+}
+
+.form-input {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda-forte;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 7 10 7 10;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -cor-texto;
+    -fx-prompt-text-fill: -cor-texto-desabilitado;
+}
+
+.form-input:focused {
+    -fx-border-color: -cor-primaria;
+    -fx-border-width: 1.5;
+}
+
+.form-combo {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda-forte;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 12.5px;
+}
+
+.form-combo:focused-within {
+    -fx-border-color: -cor-primaria;
+    -fx-border-width: 1.5;
+}
+
+.form-combo .text-field {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 7 10 7 10;
+    -fx-text-fill: -cor-texto;
+}
+
+.manual-editor-footer {
+    -fx-background-color: -cor-fundo;
+    -fx-background-radius: 0 0 10 10;
+    -fx-border-color: -cor-borda transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 12 20 12 20;
+}
+
+.save-status-salvo {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-sucesso;
+}
+
+.save-status-dirty {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-alerta;
+}
+
+/* Elementos auxiliares da tela Mestre-Detalhe */
+.search-box {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-width: 1;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 3 8 3 8;
+    -fx-alignment: center-left;
+}
+
+.search-input {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -cor-texto;
+    -fx-prompt-text-fill: -cor-texto-desabilitado;
+}
+
+.tabs-bar {
+    -fx-border-color: transparent transparent -cor-borda transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 10 20 10 20;
+}
+
+.btn-tab {
+    -fx-background-color: transparent;
+    -fx-text-fill: -cor-texto-sec;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
+    -fx-background-radius: 7;
+    -fx-cursor: hand;
+}
+
+.btn-tab:hover {
+    -fx-background-color: -cor-neutro-bg;
+}
+
+.btn-tab-ativa {
+    -fx-background-color: -cor-primaria-soft;
+    -fx-text-fill: -cor-primaria;
+}
+
+.badge {
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+}
+
+.badge-sucesso {
+    -fx-background-color: -cor-sucesso-bg;
+    -fx-border-color: -cor-sucesso-borda;
+    -fx-text-fill: -cor-sucesso;
+}
+
+.badge-erro {
+    -fx-background-color: -cor-erro-bg;
+    -fx-border-color: -cor-erro-borda;
+    -fx-text-fill: -cor-erro;
+}
+
+.badge-alerta {
+    -fx-background-color: -cor-alerta-bg;
+    -fx-border-color: -cor-alerta-borda;
+    -fx-text-fill: -cor-alerta;
+}
+
+.badge-info {
+    -fx-background-color: -cor-info-bg;
+    -fx-border-color: -cor-info-borda;
+    -fx-text-fill: -cor-info;
+}
+
+.badge-neutro {
+    -fx-background-color: -cor-neutro-bg;
+    -fx-border-color: -cor-borda;
+    -fx-text-fill: -cor-texto-sec;
+}

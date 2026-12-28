@@ -1,0 +1,124 @@
+app:
+  nome: "e-SUS Helper PET"
+  fase: "FASE_1"
+  timezone: "America/Sao_Paulo"
+
+indicadores:
+  gestacao-puerperio:
+    ativo: true
+    modulo-puerperio-ativo: false
+    nome: "Gestação e Puerpério"
+    diretorio-entrada: "data/importacao/gestacao-puerperio"
+    regex-identificacao: "^Lista temática,Gestação e puerpério"
+    janela-gestacao-dias: 294
+    janela-historico-dias: 336
+    limite-captacao-precoce-dias: 84
+    limite-3o-trimestre-dias: 196
+    dtpa-ig-min-dias: 140
+    dtpa-ig-max-dias: 294
+    alerta-abandono-ig-semanas-min: 20
+    alerta-abandono-dias-sem-contato: 90
+    visitas-acs-minimas: 3
+    consultas-minimas: 7
+    pa-minimas: 7
+    peso-altura-minimos: 7
+    pesos:
+      A: 10
+      B: 9
+      C: 9
+      D: 9
+      E: 9
+      F: 9
+      G: 9
+      H: 9
+      K: 9
+      I: 0
+      J: 0
+
+  desenvolvimento-infantil:
+    ativo: false
+    nome: "Desenvolvimento Infantil"
+    diretorio-entrada: "data/importacao/desenvolvimento-infantil"
+    regex-identificacao: "^Lista temática,(Desenvolvimento infantil|Puericultura|Saúde da criança)"
+
+  pessoa-idosa:
+    ativo: false
+    nome: "Pessoa Idosa"
+    diretorio-entrada: "data/importacao/pessoa-idosa"
+    regex-identificacao: "^Lista temática,(Pessoa idosa|Saúde da pessoa idosa)"
+
+  diabetes:
+    ativo: false
+    nome: "Diabetes"
+    diretorio-entrada: "data/importacao/diabetes"
+    regex-identificacao: "^Lista temática,Diabetes"
+
+  hipertensao:
+    ativo: false
+    nome: "Hipertensão"
+    diretorio-entrada: "data/importacao/hipertensao"
+    regex-identificacao: "^Lista temática,Hipertensão(\\s+arterial)?"
+
+  saude-mulher:
+    ativo: false
+    nome: "Saúde da Mulher"
+    diretorio-entrada: "data/importacao/saude-mulher"
+    regex-identificacao: "^Lista temática,Saúde da mulher"
+
+  saude-bucal:
+    ativo: false
+    nome: "Saúde Bucal"
+    diretorio-entrada: "data/importacao/saude-bucal"
+    regex-identificacao: "^Lista temática,Saúde bucal"
+
+equipes:
+  mapeamento-tipo:
+    # Exemplo: "0000123456": "eSF_70"
+    # Exemplo: "0000654321": "eAP_76"
+
+ingestao:
+  csv:
+    encoding: "ISO-8859-1"
+    delimitador: ","
+    dtpa-regex: "^D\\s*-\\s*(\\d{2}/\\d{2}/\\d{4})\\s*-\\s*Vacina\\s+dTpa.*"
+    detectar-offset-dtpa: true
+    ancora-coluna-dtpa-cabecalho: 47
+    linha-cabecalho-indice: 25
+    linha-dados-inicio-indice: 26
+    regex-equipe-ine: "^Equipe responsável.*?,([^,]+),(\\d+)"
+    regex-lista-tematica: "^Lista temática,(.*)$"
+    regex-data-geracao: "^Gerado em\\s*,(\\d{2}/\\d{2}/\\d{4})"
+    campos-gestacao:
+      nome: 0
+      cpf: 1
+      cns: 2
+      data-nascimento: 3
+      microarea: 4
+      meses-desde-ultimo-atendimento: 28
+      pa: 35
+      risco-gestacional: 37
+      dum: 38
+      dpp: 41
+      qtd-consultas-pre-natal: 44
+      qtd-consultas-ate-12-sem: 45
+      data-ultima-consulta-pre-natal: 46
+      dtpa: 47
+      qtd-atend-odonto: 48
+      qtd-afericoes-pa: 49
+      qtd-peso-altura-mesmo-dia: 50
+      sifilis-1-tri: 51
+      hiv-1-tri: 52
+      hepatite-b-1-tri: 53
+      hepatite-c-1-tri: 54
+      sifilis-3-tri: 55
+      hiv-3-tri: 56
+      qtd-visitas-acs-tacs: 57
+
+sqlite:
+  arquivo: "data/esus-helper-pet.db"
+  pragmas:
+    foreign-keys: true
+    journal-mode: "WAL"
+    synchronous: "NORMAL"
+    busy-timeout-ms: 5000
+    temp-store: "MEMORY"

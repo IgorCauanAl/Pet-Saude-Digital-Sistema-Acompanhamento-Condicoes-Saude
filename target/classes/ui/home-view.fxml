@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="br.gov.saude.esushelper.presentation.HomeController"
+            style="-fx-background-color: #F8F9FB;">
+    <top>
+        <VBox style="-fx-background-color: #FFFFFF; -fx-border-color: #E8EBF0; -fx-border-width: 0 0 1 0;">
+            <HBox alignment="CENTER_LEFT" spacing="12" style="-fx-padding: 10 24 10 24;">
+                <StackPane prefWidth="32" prefHeight="32" style="-fx-background-color: #1351b4; -fx-background-radius: 8;">
+                    <Label text="+" style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+                </StackPane>
+                <Label text="Gestão-APS" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1C1C1C;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Configurações" onAction="#onConfiguracoes"
+                        style="-fx-background-color: white; -fx-border-color: #D9DDE3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-text-fill: #1C1C1C; -fx-padding: 6 12 6 12;"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background: #F8F9FB; -fx-background-color: #F8F9FB; -fx-border-color: transparent;">
+            <VBox spacing="18" style="-fx-padding: 28 32 24 32;">
+                <VBox spacing="4">
+                    <Label text="Selecione a Condição de Saúde" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #1C1C1C;"/>
+                    <Label text="Escolha a condição clínica do relatório e-SUS que deseja importar." style="-fx-font-size: 13px; -fx-text-fill: #5C5C5C;"/>
+                </VBox>
+
+                <GridPane hgap="16" vgap="16">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="25"/>
+                        <ColumnConstraints percentWidth="25"/>
+                        <ColumnConstraints percentWidth="25"/>
+                        <ColumnConstraints percentWidth="25"/>
+                    </columnConstraints>
+                    <children>
+                        <ToggleButton fx:id="cardGestacao" text="Gestação e Puerpério" maxWidth="Infinity" prefHeight="96" wrapText="true"
+                                      onAction="#onSelecionarCondicao" GridPane.columnIndex="0" GridPane.rowIndex="0"
+                                      style="-fx-background-color: #E8F0FC; -fx-border-color: #1351b4; -fx-border-radius: 10; -fx-background-radius: 10; -fx-text-fill: #1C1C1C; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 16; -fx-alignment: CENTER_LEFT;"/>
+                        <ToggleButton fx:id="cardIdoso" text="Pessoa Idosa" maxWidth="Infinity" prefHeight="96" wrapText="true"
+                                      onAction="#onSelecionarCondicao" GridPane.columnIndex="1" GridPane.rowIndex="0"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #D9DDE3; -fx-border-radius: 10; -fx-background-radius: 10; -fx-text-fill: #1C1C1C; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 16; -fx-alignment: CENTER_LEFT;"/>
+                        <ToggleButton fx:id="cardInfantil" text="Desenvolvimento Infantil" maxWidth="Infinity" prefHeight="96" wrapText="true"
+                                      onAction="#onSelecionarCondicao" GridPane.columnIndex="2" GridPane.rowIndex="0"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #D9DDE3; -fx-border-radius: 10; -fx-background-radius: 10; -fx-text-fill: #1C1C1C; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 16; -fx-alignment: CENTER_LEFT;"/>
+                        <ToggleButton fx:id="cardDiabetes" text="Diabetes" maxWidth="Infinity" prefHeight="96" wrapText="true"
+                                      onAction="#onSelecionarCondicao" GridPane.columnIndex="3" GridPane.rowIndex="0"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #D9DDE3; -fx-border-radius: 10; -fx-background-radius: 10; -fx-text-fill: #1C1C1C; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 16; -fx-alignment: CENTER_LEFT;"/>
+                        <ToggleButton fx:id="cardHipertensao" text="Hipertensão" maxWidth="Infinity" prefHeight="96" wrapText="true"
+                                      onAction="#onSelecionarCondicao" GridPane.columnIndex="0" GridPane.rowIndex="1"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #D9DDE3; -fx-border-radius: 10; -fx-background-radius: 10; -fx-text-fill: #1C1C1C; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 16; -fx-alignment: CENTER_LEFT;"/>
+                        <ToggleButton fx:id="cardMulher" text="Saúde da Mulher" maxWidth="Infinity" prefHeight="96" wrapText="true"
+                                      onAction="#onSelecionarCondicao" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #D9DDE3; -fx-border-radius: 10; -fx-background-radius: 10; -fx-text-fill: #1C1C1C; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 16; -fx-alignment: CENTER_LEFT;"/>
+                        <ToggleButton fx:id="cardBucal" text="Saúde Bucal" maxWidth="Infinity" prefHeight="96" wrapText="true"
+                                      onAction="#onSelecionarCondicao" GridPane.columnIndex="2" GridPane.rowIndex="1"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #D9DDE3; -fx-border-radius: 10; -fx-background-radius: 10; -fx-text-fill: #1C1C1C; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 16; -fx-alignment: CENTER_LEFT;"/>
+                    </children>
+                </GridPane>
+
+                <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-background-color: #FFFFFF; -fx-border-color: #E8EBF0; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 14;">
+                    <Hyperlink text="✕ Cancelar Processo" onAction="#onCancelar" style="-fx-text-fill: #5C5C5C; -fx-font-size: 13px;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnAvancar" text="Avançar para Importação  →" onAction="#onAvancar"
+                            style="-fx-background-color: #1351b4; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10 18 10 18; -fx-font-size: 13px;"/>
+                </HBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT" style="-fx-background-color: #FFFFFF; -fx-border-color: #E8EBF0; -fx-border-width: 1 0 0 0; -fx-padding: 6 24 6 24;">
+            <Label text="● Sistema local pronto" style="-fx-text-fill: #5C5C5C; -fx-font-size: 11px;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="Versão 2.4" style="-fx-text-fill: #5C5C5C; -fx-font-size: 11px; -fx-font-family: 'monospace';"/>
+        </HBox>
+    </bottom>
+</BorderPane>

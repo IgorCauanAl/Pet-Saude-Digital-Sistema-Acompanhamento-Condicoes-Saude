@@ -1,0 +1,9 @@
+/home/osamabaiano/Área de trabalho/Projetos/Pet-Saude-Digital-Sistema-Acompanhamento-Condicoes-Saude/src/test/java/br/gov/saude/esushelper/config/AppConfigLoaderTest.java
+/home/osamabaiano/Área de trabalho/Projetos/Pet-Saude-Digital-Sistema-Acompanhamento-Condicoes-Saude/src/test/java/br/gov/saude/esushelper/domain/indicadores/gestacao/GestacaoPuerperioStrategyTest.java
+/home/osamabaiano/Área de trabalho/Projetos/Pet-Saude-Digital-Sistema-Acompanhamento-Condicoes-Saude/src/test/java/br/gov/saude/esushelper/domain/strategy/IndicadorStrategyFactoryTest.java
+/home/osamabaiano/Área de trabalho/Projetos/Pet-Saude-Digital-Sistema-Acompanhamento-Condicoes-Saude/src/test/java/br/gov/saude/esushelper/ingestion/CsvIngestionServiceTest.java
+/home/osamabaiano/Área de trabalho/Projetos/Pet-Saude-Digital-Sistema-Acompanhamento-Condicoes-Saude/src/test/java/br/gov/saude/esushelper/persistence/DatabaseBootstrapTest.java
+/home/osamabaiano/Área de trabalho/Projetos/Pet-Saude-Digital-Sistema-Acompanhamento-Condicoes-Saude/src/test/java/br/gov/saude/esushelper/persistence/PersistenciaLoteServiceTest.java
+/home/osamabaiano/Área de trabalho/Projetos/Pet-Saude-Digital-Sistema-Acompanhamento-Condicoes-Saude/src/test/java/br/gov/saude/esushelper/presentation/IndicadorFacadeE2ETest.java
+/home/osamabaiano/Área de trabalho/Projetos/Pet-Saude-Digital-Sistema-Acompanhamento-Condicoes-Saude/src/test/java/br/gov/saude/esushelper/presentation/PersistenciaManualServiceTest.java
+/home/osamabaiano/Área de trabalho/Projetos/Pet-Saude-Digital-Sistema-Acompanhamento-Condicoes-Saude/src/test/java/br/gov/saude/esushelper/reporting/BuscaAtivaExportersTest.java

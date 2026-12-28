@@ -1,0 +1,42 @@
+Relatório de Condições de Saúde
+Unidade: UBS TESTE
+
+
+
+
+
+
+Equipe responsável,Equipe Teste,0000123456
+
+Lista temática,Gestação e puerpério
+
+
+
+
+
+
+
+
+
+
+
+Gerado em ,16/03/2026
+
+
+Nome,CPF,CNS,Data de nascimento,Microárea,col5,col6,col7,col8,col9,col10,col11,col12,col13,col14,col15,col16,col17,col18,col19,col20,col21,col22,col23,col24,col25,col26,col27,Meses desde o último atendimento,Peso,Altura,col31,col32,col33,col34,PA,col36,Risco gestacional,DUM,col39,col40,DPP,col42,col43,Qtd consultas pré-natal,Qtd consultas até 12 sem,Data última consulta pré-natal,dTpa,Qtd atend odonto,Qtd aferições PA,Qtd peso+altura mesmo dia,Sífilis 1º tri,HIV 1º tri,Hepatite B 1º tri,Hepatite C 1º tri,Sífilis 3º tri,HIV 3º tri,Qtd visitas ACS/TACS,col58,col59
+Gestante Completa 01,00000000001,70000000000001,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,1,7,7,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,3,,
+Gestante Sem dTpa 02,00000000002,70000000000002,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,-,1,7,7,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,3,,
+Gestante Poucas Consultas 03,00000000003,70000000000003,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,5,0,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,0,4,4,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,2,,
+Gestante Exames Incompletos 04,00000000004,70000000000004,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,1,7,7,SIM,NAO,SIM,NAO,NAO_SE_APLICA,NAO_SE_APLICA,3,,
+Gestante Limite 05,00000000005,70000000000005,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,6,1,2026-03-10,D - 15/02/2026 - Vacina dTpa adulto,1,6,6,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,2,,
+Gestante 06,00000000006,70000000000006,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,8,2,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,2,8,8,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,4,,
+Gestante 07,00000000007,70000000000007,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,D - 20/02/2026 - Vacina dTpa adulto,1,7,7,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,3,,
+Gestante 08,00000000008,70000000000008,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,9,1,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,1,9,9,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,5,,
+Gestante 09,00000000009,70000000000009,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,1,7,7,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,3,,
+Gestante 10,00000000010,70000000000010,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,1,7,7,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,3,,
+Gestante 11,00000000011,70000000000011,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,1,7,7,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,3,,
+Gestante 12,00000000012,70000000000012,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,1,7,7,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,3,,
+Gestante 13,00000000013,70000000000013,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,1,7,7,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,3,,
+Gestante 14,00000000014,70000000000014,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,1,7,7,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,3,,
+Gestante 15,00000000015,70000000000015,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,1,7,7,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,3,,
+Gestante 16,00000000016,70000000000016,01/01/1990,01,,,,,,,,,,,,,,,,,,,,,,,,2,86,20,157,0,,,,,120/80,,Habitual,2025-10-01,,,2026-07-08,,,7,1,2026-03-10,D - 10/02/2026 - Vacina dTpa adulto,1,7,7,SIM,SIM,SIM,SIM,NAO_SE_APLICA,NAO_SE_APLICA,3,,

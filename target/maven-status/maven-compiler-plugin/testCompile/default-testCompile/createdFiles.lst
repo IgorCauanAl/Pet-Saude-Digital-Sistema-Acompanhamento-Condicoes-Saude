@@ -1,0 +1,9 @@
+br/gov/saude/esushelper/presentation/PersistenciaManualServiceTest.class
+br/gov/saude/esushelper/domain/indicadores/gestacao/GestacaoPuerperioStrategyTest.class
+br/gov/saude/esushelper/persistence/DatabaseBootstrapTest.class
+br/gov/saude/esushelper/domain/strategy/IndicadorStrategyFactoryTest.class
+br/gov/saude/esushelper/reporting/BuscaAtivaExportersTest.class
+br/gov/saude/esushelper/config/AppConfigLoaderTest.class
+br/gov/saude/esushelper/presentation/IndicadorFacadeE2ETest.class
+br/gov/saude/esushelper/persistence/PersistenciaLoteServiceTest.class
+br/gov/saude/esushelper/ingestion/CsvIngestionServiceTest.class

@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="br.gov.saude.esushelper.presentation.ImportacaoController">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="topbar">
+            <StackPane styleClass="logo-box">
+                <Label text="+" style="-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;"/>
+            </StackPane>
+            <Label text="Gestão-APS" styleClass="brand-title"/>
+            <Label text="›" style="-fx-text-fill: #94A3B8; -fx-font-size: 14px;"/>
+            <Label fx:id="lblTituloCondicao" text="Gestação e Puerpério" styleClass="breadcrumb-atual"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblStatusPill" text="Aguardando importação" styleClass="pill-status"/>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background: #F8FAFC; -fx-background-color: #F8FAFC; -fx-border-color: transparent;">
+            <VBox spacing="16" style="-fx-padding: 24 32 24 32;">
+                <VBox spacing="4">
+                    <Label fx:id="lblPageTitle" text="Gestação e Puerpério" styleClass="page-title"/>
+                    <Label text="Importe o CSV do PEC/e-SUS. O processamento é local (offline). Após importar, use &quot;Preencher dados manuais&quot; para completar as informações por paciente e &quot;Salvar&quot; para gravar todos os registros no banco local." wrapText="true" styleClass="page-subtitle"/>
+                </VBox>
+
+                <VBox spacing="12" styleClass="card">
+                    <Label text="Importação do CSV" styleClass="section-title"/>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Button fx:id="btnSelecionarCsv" text="Selecionar CSV..." onAction="#onSelecionarCsv" styleClass="btn-primary"/>
+                        <Button fx:id="btnPreencherManual" text="Preencher dados manuais" onAction="#onPreencherManual" styleClass="btn-secondary"/>
+                        <Button fx:id="btnSalvar" text="Salvar" onAction="#onSalvarTodos" styleClass="btn-primary"/>
+                        <Button fx:id="btnVerRegistrados" text="Ver pacientes registrados" onAction="#onVerRegistrados" styleClass="btn-secondary"/>
+                        <Button fx:id="btnExportarXlsx" text="Exportar Busca Ativa (XLSX)" onAction="#onExportarXlsx" styleClass="btn-export-xlsx"/>
+                        <Button fx:id="btnExportarPdf" text="Exportar Busca Ativa (PDF)" onAction="#onExportarPdf" styleClass="btn-export-pdf"/>
+                        <ProgressIndicator fx:id="progress" prefWidth="24" prefHeight="24"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="btnVoltar" text="Voltar" onAction="#onVoltar" styleClass="btn-ghost"/>
+                    </HBox>
+                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="file-path-box">
+                        <Label text="Arquivo:" style="-fx-text-fill: #64748B; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                        <Label fx:id="lblArquivo" text="Nenhum arquivo selecionado." wrapText="true" styleClass="file-path-placeholder"/>
+                    </HBox>
+                </VBox>
+
+                <HBox fx:id="boxStatus" spacing="10" alignment="CENTER_LEFT" styleClass="banner-info">
+                    <Label fx:id="lblStatus" text="Status: aguardando importação." wrapText="true" styleClass="banner-texto" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                </HBox>
+
+                <VBox fx:id="boxVazio" spacing="10" alignment="CENTER" styleClass="card" minHeight="260">
+                    <VBox.margin><Insets top="4"/></VBox.margin>
+                    <StackPane styleClass="empty-icon-box">
+                        <Label text="CSV" style="-fx-text-fill: #64748B; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                    </StackPane>
+                    <Label text="Nenhum dado importado" styleClass="empty-title"/>
+                    <Label text="Selecione um arquivo CSV exportado do PEC/e-SUS para carregar a lista de pacientes e os indicadores automáticos." wrapText="true" maxWidth="560" styleClass="empty-subtitle" alignment="CENTER" textAlignment="CENTER"/>
+                </VBox>
+
+                <VBox fx:id="boxDados" spacing="14" managed="false" visible="false">
+                    <GridPane hgap="14" vgap="14">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/>
+                            <ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/>
+                        </columnConstraints>
+                        <VBox spacing="4" styleClass="card-kpi" GridPane.columnIndex="0">
+                            <Label text="Gestantes" styleClass="kpi-label"/>
+                            <Label fx:id="lblKpiGestantes" text="-" styleClass="kpi-value"/>
+                            <Label text="Registros importados" styleClass="kpi-sub"/>
+                        </VBox>
+                        <VBox spacing="4" styleClass="card-kpi" GridPane.columnIndex="1">
+                            <Label text="Score da equipe" styleClass="kpi-label"/>
+                            <Label fx:id="lblKpiScore" text="-" styleClass="kpi-value"/>
+                            <Label fx:id="lblEquipe" text="Equipe: -" wrapText="true" styleClass="kpi-sub"/>
+                        </VBox>
+                        <VBox spacing="4" styleClass="card-kpi" GridPane.columnIndex="2">
+                            <Label text="\% atingido (equipe)" styleClass="kpi-label"/>
+                            <Label fx:id="lblKpiPercentual" text="-" styleClass="kpi-value"/>
+                            <Label text="Desempenho médio" styleClass="kpi-sub"/>
+                        </VBox>
+                        <VBox spacing="4" styleClass="card-kpi" GridPane.columnIndex="3">
+                            <Label text="Classificação" styleClass="kpi-label"/>
+                            <Label fx:id="lblKpiClassificacao" text="-" styleClass="kpi-value"/>
+                            <Label text="Conforme indicador" styleClass="kpi-sub"/>
+                        </VBox>
+                    </GridPane>
+
+                    <VBox styleClass="card-tabela" spacing="0" VBox.vgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 12 16 10 16; -fx-border-color: transparent transparent #E2E8F0 transparent; -fx-border-width: 0 0 1 0;">
+                            <Label text="Pacientes (visualização)" styleClass="section-title"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="lblScore" text="" styleClass="kpi-sub"/>
+                        </HBox>
+                        <TableView fx:id="tabela" VBox.vgrow="ALWAYS" editable="false" prefHeight="420">
+                            <columns>
+                                <TableColumn text="Dados automáticos (PEC/cálculo)">
+                                    <columns>
+                                        <TableColumn fx:id="colNome" text="Nome" prefWidth="220"/>
+                                        <TableColumn fx:id="colCpfCns" text="CPF/CNS" prefWidth="140"/>
+                                        <TableColumn fx:id="colNascimento" text="Nascimento" prefWidth="95"/>
+                                        <TableColumn fx:id="colTelefone" text="Telefone" prefWidth="120"/>
+                                        <TableColumn fx:id="colMicro" text="Microárea" prefWidth="70"/>
+                                        <TableColumn fx:id="colDum" text="DUM" prefWidth="95"/>
+                                        <TableColumn fx:id="colDpp" text="DPP" prefWidth="95"/>
+                                        <TableColumn fx:id="colIg" text="IG (sem)" prefWidth="65"/>
+                                        <TableColumn fx:id="colStatusCiclo" text="Status ciclo" prefWidth="120"/>
+                                        <TableColumn fx:id="colRisco" text="Risco" prefWidth="90"/>
+                                        <TableColumn fx:id="colDtpa" text="dTpa" prefWidth="140"/>
+                                        <TableColumn fx:id="colSifilis1" text="Sífilis 1º tri" prefWidth="85"/>
+                                        <TableColumn fx:id="colHiv1" text="HIV 1º tri" prefWidth="75"/>
+                                        <TableColumn fx:id="colHepB1" text="HepB 1º tri" prefWidth="80"/>
+                                        <TableColumn fx:id="colHepC1" text="HepC 1º tri" prefWidth="80"/>
+                                        <TableColumn fx:id="colSifilis3" text="Sífilis 3º tri" prefWidth="85"/>
+                                        <TableColumn fx:id="colHiv3" text="HIV 3º tri" prefWidth="75"/>
+                                        <TableColumn fx:id="colClassificacao" text="Classificação" prefWidth="95"/>
+                                        <TableColumn fx:id="colPercentual" text="\%" prefWidth="60"/>
+                                        <TableColumn fx:id="colPendencias" text="Pendências" prefWidth="200"/>
+                                    </columns>
+                                </TableColumn>
+                                <TableColumn text="Manual - Gestão">
+                                    <columns>
+                                        <TableColumn fx:id="colAcs" text="ACS responsável" prefWidth="140"/>
+                                        <TableColumn fx:id="colStatusManual" text="Status (1-Gest/2-Puérp/3-Aborto)" prefWidth="170"/>
+                                    </columns>
+                                </TableColumn>
+                                <TableColumn text="Manual - 1ª consulta">
+                                    <columns>
+                                        <TableColumn fx:id="colC1Data" text="Data" prefWidth="90"/>
+                                        <TableColumn fx:id="colC1Pa" text="PA" prefWidth="70"/>
+                                        <TableColumn fx:id="colC1Peso" text="Peso" prefWidth="65"/>
+                                        <TableColumn fx:id="colC1Altura" text="Altura" prefWidth="65"/>
+                                        <TableColumn fx:id="colC1Prof" text="Profissional" prefWidth="110"/>
+                                    </columns>
+                                </TableColumn>
+                                <TableColumn text="Manual - 2ª consulta">
+                                    <columns>
+                                        <TableColumn fx:id="colC2Data" text="Data" prefWidth="90"/>
+                                        <TableColumn fx:id="colC2Pa" text="PA" prefWidth="70"/>
+                                        <TableColumn fx:id="colC2Peso" text="Peso" prefWidth="65"/>
+                                        <TableColumn fx:id="colC2Altura" text="Altura" prefWidth="65"/>
+                                        <TableColumn fx:id="colC2Prof" text="Profissional" prefWidth="110"/>
+                                    </columns>
+                                </TableColumn>
+                                <TableColumn text="Manual - 3ª consulta">
+                                    <columns>
+                                        <TableColumn fx:id="colC3Data" text="Data" prefWidth="90"/>
+                                        <TableColumn fx:id="colC3Pa" text="PA" prefWidth="70"/>
+                                        <TableColumn fx:id="colC3Peso" text="Peso" prefWidth="65"/>
+                                        <TableColumn fx:id="colC3Altura" text="Altura" prefWidth="65"/>
+                                        <TableColumn fx:id="colC3Prof" text="Profissional" prefWidth="110"/>
+                                    </columns>
+                                </TableColumn>
+                                <TableColumn text="Manual - 4ª consulta">
+                                    <columns>
+                                        <TableColumn fx:id="colC4Data" text="Data" prefWidth="90"/>
+                                        <TableColumn fx:id="colC4Pa" text="PA" prefWidth="70"/>
+                                        <TableColumn fx:id="colC4Peso" text="Peso" prefWidth="65"/>
+                                        <TableColumn fx:id="colC4Altura" text="Altura" prefWidth="65"/>
+                                        <TableColumn fx:id="colC4Prof" text="Profissional" prefWidth="110"/>
+                                    </columns>
+                                </TableColumn>
+                                <TableColumn text="Manual - 5ª consulta">
+                                    <columns>
+                                        <TableColumn fx:id="colC5Data" text="Data" prefWidth="90"/>
+                                        <TableColumn fx:id="colC5Pa" text="PA" prefWidth="70"/>
+                                        <TableColumn fx:id="colC5Peso" text="Peso" prefWidth="65"/>
+                                        <TableColumn fx:id="colC5Altura" text="Altura" prefWidth="65"/>
+                                        <TableColumn fx:id="colC5Prof" text="Profissional" prefWidth="110"/>
+                                    </columns>
+                                </TableColumn>
+                                <TableColumn text="Manual - 6ª consulta">
+                                    <columns>
+                                        <TableColumn fx:id="colC6Data" text="Data" prefWidth="90"/>
+                                        <TableColumn fx:id="colC6Pa" text="PA" prefWidth="70"/>
+                                        <TableColumn fx:id="colC6Peso" text="Peso" prefWidth="65"/>
+                                        <TableColumn fx:id="colC6Altura" text="Altura" prefWidth="65"/>
+                                        <TableColumn fx:id="colC6Prof" text="Profissional" prefWidth="110"/>
+                                    </columns>
+                                </TableColumn>
+                                <TableColumn text="Manual - 7ª consulta">
+                                    <columns>
+                                        <TableColumn fx:id="colC7Data" text="Data" prefWidth="90"/>
+                                        <TableColumn fx:id="colC7Pa" text="PA" prefWidth="70"/>
+                                        <TableColumn fx:id="colC7Peso" text="Peso" prefWidth="65"/>
+                                        <TableColumn fx:id="colC7Altura" text="Altura" prefWidth="65"/>
+                                        <TableColumn fx:id="colC7Prof" text="Profissional" prefWidth="110"/>
+                                    </columns>
+                                </TableColumn>
+                                <TableColumn text="Manual - Visitas domiciliares">
+                                    <columns>
+                                        <TableColumn fx:id="colVisita1" text="1ª visita" prefWidth="90"/>
+                                        <TableColumn fx:id="colVisita2" text="2ª visita" prefWidth="90"/>
+                                        <TableColumn fx:id="colVisita3" text="3ª visita" prefWidth="90"/>
+                                    </columns>
+                                </TableColumn>
+                                <TableColumn text="Manual - Odonto">
+                                    <columns>
+                                        <TableColumn fx:id="colOdontoData" text="Data realização" prefWidth="110"/>
+                                    </columns>
+                                </TableColumn>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT" styleClass="footer-bar" spacing="12">
+            <Label text="● Sistema local pronto" styleClass="footer-text"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblRodape" text="Gestão-APS • e-SUS Helper PET" styleClass="footer-text"/>
+        </HBox>
+    </bottom>
+</BorderPane>
