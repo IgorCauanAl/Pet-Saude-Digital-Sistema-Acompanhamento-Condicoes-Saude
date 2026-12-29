@@ -25,6 +25,7 @@ br/gov/saude/esushelper/presentation/PreenchimentoManualView$ConsultaManual.clas
 br/gov/saude/esushelper/reporting/BuscaAtivaXlsxExporter.class
 br/gov/saude/esushelper/domain/model/ContextoExecucao.class
 br/gov/saude/esushelper/presentation/Launcher.class
+br/gov/saude/esushelper/domain/indicadores/gestacao/GestanteManualOverrides.class
 br/gov/saude/esushelper/presentation/ImportacaoController$1.class
 br/gov/saude/esushelper/presentation/ImportacaoController.class
 br/gov/saude/esushelper/domain/service/EquipeScoreService.class

@@ -57,6 +57,7 @@ public class ImportacaoController {
     @FXML private TableColumn<GestanteLinhaVM, String> colHiv3;
     @FXML private TableColumn<GestanteLinhaVM, String> colClassificacao;
     @FXML private TableColumn<GestanteLinhaVM, String> colPercentual;
+    @FXML private TableColumn<GestanteLinhaVM, String> colOrigem;
     @FXML private TableColumn<GestanteLinhaVM, String> colPendencias;
 
     @FXML private TableColumn<GestanteLinhaVM, String> colAcs;
@@ -85,6 +86,7 @@ public class ImportacaoController {
     private ImportacaoResumoDTO ultimoResumo;
     private Scene cenaPrincipal;
     private Stage palco;
+    private PreenchimentoManualView manualView;
 
     public void setFacade(IndicadorFacade facade) { this.facade = facade; }
     private PersistenciaManualService persistenciaManual() {
@@ -119,6 +121,7 @@ public class ImportacaoController {
         colHiv3.setCellValueFactory(c -> c.getValue().hiv3Property());
         colClassificacao.setCellValueFactory(c -> c.getValue().classificacaoProperty());
         colPercentual.setCellValueFactory(c -> c.getValue().percentualProperty());
+        if (colOrigem != null) colOrigem.setCellValueFactory(c -> c.getValue().origemDadosProperty());
         colPendencias.setCellValueFactory(c -> c.getValue().pendenciasProperty());
 
         bindSomenteLeitura(colAcs, GestanteLinhaVM::acsResponsavelProperty);
@@ -207,7 +210,10 @@ public class ImportacaoController {
 
     private void preencher(ImportacaoResumoDTO r) {
         lblStatus.setText(r.statusProcessamento() + " - " + r.mensagem());
+        lblArquivo.setText("Arquivo: " + (r.tipoIndicador() == null ? "-" : r.tipoIndicador()));
+        setArquivoPlaceholder(false);
         lblEquipe.setText("Equipe: " + nz(r.equipeNome()) + " | INE: " + nz(r.equipeIne()) + " | Tipo: " + nz(r.tipoEquipeAplicado()) + " | Offset: " + r.offsetDetectado());
+
         List<GestanteLinhaVM> linhas = r.gestantes().stream().map(GestanteLinhaVM::from).collect(java.util.stream.Collectors.toList());
         int mesclados = 0;
         if (persistenciaManual() != null) {
@@ -217,6 +223,20 @@ public class ImportacaoController {
                 lblStatus.setText(lblStatus.getText() + " | Aviso: não foi possível restaurar preenchimentos salvos: " + e.getMessage());
             }
         }
+
+        // Reaplica overrides manuais sobre o CSV (manual NÃO é sobrescrito na reimportação) e recalcula score.
+        if (facade != null && ultimoCache != null && mesclados > 0) {
+            for (GestanteLinhaVM linha : linhas) {
+                if (temOverrideManual(linha)) {
+                    ultimoResumo = facade.aplicarOverrideManual(ultimoCache, linha, java.time.LocalDate.now());
+                }
+            }
+            if (ultimoResumo != null) {
+                r = ultimoResumo;
+            }
+        }
+
+        preencherKpis(r);
         tabela.setItems(FXCollections.observableArrayList(linhas));
         boolean temDados = !linhas.isEmpty();
         mostrarEstadoDados(temDados);
@@ -226,34 +246,36 @@ public class ImportacaoController {
         btnPreencherManual.setDisable(!podeExportar);
         btnSalvar.setDisable(!temDados || persistenciaManual() == null);
         if (mesclados > 0) {
-            lblStatus.setText(lblStatus.getText() + " | " + mesclados + " preenchimento(s) manual(is) restaurado(s) do banco local.");
+            lblStatus.setText(lblStatus.getText() + " | " + mesclados + " preenchimento(s) manual(is) restaurado(s) do banco local (aplicados no cálculo).");
         }
         if (!r.avisos().isEmpty()) lblStatus.setText(lblStatus.getText() + " | Avisos: " + String.join(" ; ", r.avisos()));
         if (lblStatusPill != null) lblStatusPill.setText("PROCESSADO".equals(r.statusProcessamento()) ? "Importação processada" : nz(r.statusProcessamento()));
         setStatusBanner("PROCESSADO".equals(r.statusProcessamento()) ? "ok" : "info");
-        atualizarKpisETabela();
     }
 
-    private void atualizarKpisETabela() {
-        if (ultimoResumo == null) return;
-        ImportacaoResumoDTO r = ultimoResumo;
-        lblScore.setText(String.format("Gestantes: %d | Score equipe: %d/%d (%.1f%%) | %s", r.totalGestantes(), r.pontuacaoEquipeObtida(), r.pontuacaoEquipeMaxima(), r.percentualEquipe(), r.classificacaoEquipe()));
+    private void preencherKpis(ImportacaoResumoDTO r) {
+        boolean avaliavel = r.pontuacaoEquipeMaxima() > 0;
+        String detalheScore = avaliavel
+                ? String.format("Score equipe: %d/%d (%.1f%%) | %s", r.pontuacaoEquipeObtida(), r.pontuacaoEquipeMaxima(), r.percentualEquipe(), r.classificacaoEquipe())
+                : "Score equipe: NÃO AVALIADO (sem DUM/dados suficientes para cálculo automático)";
+        lblScore.setText(String.format("Gestantes: %d (avaliadas: %d) | %s", r.totalGestantes(), r.totalAvaliadas(), detalheScore));
         if (lblKpiGestantes != null) lblKpiGestantes.setText(String.valueOf(r.totalGestantes()));
-        if (lblKpiScore != null) lblKpiScore.setText(r.pontuacaoEquipeObtida() + "/" + r.pontuacaoEquipeMaxima());
-        if (lblKpiPercentual != null) lblKpiPercentual.setText(String.format(java.util.Locale.ROOT, "%.1f%%", r.percentualEquipe()));
+        if (lblKpiScore != null) lblKpiScore.setText(avaliavel ? (r.pontuacaoEquipeObtida() + "/" + r.pontuacaoEquipeMaxima()) : "-");
+        if (lblKpiPercentual != null) lblKpiPercentual.setText(avaliavel ? String.format(java.util.Locale.ROOT, "%.1f%%", r.percentualEquipe()) : "-");
         if (lblKpiClassificacao != null) lblKpiClassificacao.setText(nz(r.classificacaoEquipe()));
-        tabela.refresh();
+        if (lblRodape != null) {
+            String base = lblRodape.getText();
+            String sufixo = avaliavel
+                    ? " • " + r.totalGestantes() + " gestantes (" + r.totalAvaliadas() + " avaliadas) • manual complementa CSV quando salvo"
+                    : " • " + r.totalGestantes() + " gestantes (0 avaliadas - conferir DUM/CSV)";
+            lblRodape.setText((base == null || base.isBlank() ? "Gestão-APS" : base) + sufixo);
+        }
     }
 
-    /** Persistência manual na sessão + recálculo do score/percentual/pendências da equipe. */
-    private void salvarManualEAtualizarEquipe(GestanteLinhaVM linha) {
-        if (linha == null) return;
-        linha.recalcularPendencias();
-        if (facade != null && ultimoCache != null) {
-            ultimoResumo = facade.recalcularEquipe(ultimoCache);
-        }
-        atualizarKpisETabela();
+    private boolean temOverrideManual(GestanteLinhaVM l) {
+        return l != null && l.temOverrideManual();
     }
+    private static boolean notBlank(String s) { return s != null && !s.isBlank(); }
 
     /** Grava no SQLite todas as pacientes da lista (preenchidas ou não). */
     @FXML
@@ -301,14 +323,54 @@ public class ImportacaoController {
         view.setVersao("Versão 2.4");
         view.setModoSalvamentoBanco(modoBanco);
 
-        view.setOnCarregarExtras(row -> Map.of("odontoData", row.getOdontoData()));
-        view.setOnSalvarExtras((row, valores) -> row.setOdontoData(valores.getOrDefault("odontoData", "")));
+        view.setOnCarregarExtras(row -> {
+            java.util.LinkedHashMap<String,String> m = new java.util.LinkedHashMap<>();
+            m.put("odontoData", row.getOdontoData());
+            m.put("dumManual", row.origem().getDumManual());
+            m.put("dppManual", row.origem().getDppManual());
+            m.put("dtpaManual", row.origem().getDtpaManual());
+            m.put("qtdConsultasPreNatalManual", row.origem().getQtdConsultasPreNatalManual());
+            m.put("qtdConsultasAte12SemManual", row.origem().getQtdConsultasAte12SemManual());
+            m.put("dataPrimeiraConsultaManual", row.origem().getDataPrimeiraConsultaManual());
+            m.put("qtdPaManual", row.origem().getQtdPaManual());
+            m.put("qtdPesoAlturaManual", row.origem().getQtdPesoAlturaManual());
+            m.put("qtdVisitasAcsManual", row.origem().getQtdVisitasAcsManual());
+            m.put("qtdOdontoManual", row.origem().getQtdOdontoManual());
+            m.put("sifilis1Manual", row.origem().getSifilis1Manual());
+            m.put("hiv1Manual", row.origem().getHiv1Manual());
+            m.put("hepB1Manual", row.origem().getHepB1Manual());
+            m.put("hepC1Manual", row.origem().getHepC1Manual());
+            m.put("sifilis3Manual", row.origem().getSifilis3Manual());
+            m.put("hiv3Manual", row.origem().getHiv3Manual());
+            return m;
+        });
+        view.setOnSalvarExtras((row, valores) -> {
+            row.setOdontoData(valores.getOrDefault("odontoData", ""));
+            row.origem().dumManualProperty().set(valores.getOrDefault("dumManual", ""));
+            row.origem().dppManualProperty().set(valores.getOrDefault("dppManual", ""));
+            row.origem().dtpaManualProperty().set(valores.getOrDefault("dtpaManual", ""));
+            row.origem().qtdConsultasPreNatalManualProperty().set(valores.getOrDefault("qtdConsultasPreNatalManual", ""));
+            row.origem().qtdConsultasAte12SemManualProperty().set(valores.getOrDefault("qtdConsultasAte12SemManual", ""));
+            row.origem().dataPrimeiraConsultaManualProperty().set(valores.getOrDefault("dataPrimeiraConsultaManual", ""));
+            row.origem().qtdPaManualProperty().set(valores.getOrDefault("qtdPaManual", ""));
+            row.origem().qtdPesoAlturaManualProperty().set(valores.getOrDefault("qtdPesoAlturaManual", ""));
+            row.origem().qtdVisitasAcsManualProperty().set(valores.getOrDefault("qtdVisitasAcsManual", ""));
+            row.origem().qtdOdontoManualProperty().set(valores.getOrDefault("qtdOdontoManual", ""));
+            row.origem().sifilis1ManualProperty().set(valores.getOrDefault("sifilis1Manual", ""));
+            row.origem().hiv1ManualProperty().set(valores.getOrDefault("hiv1Manual", ""));
+            row.origem().hepB1ManualProperty().set(valores.getOrDefault("hepB1Manual", ""));
+            row.origem().hepC1ManualProperty().set(valores.getOrDefault("hepC1Manual", ""));
+            row.origem().sifilis3ManualProperty().set(valores.getOrDefault("sifilis3Manual", ""));
+            row.origem().hiv3ManualProperty().set(valores.getOrDefault("hiv3Manual", ""));
+        });
 
+        this.manualView = view;
         if (modoBanco) {
             view.setOnSalvarPaciente(row -> {
                 try {
                     persistenciaManual().salvarUm(row.origem());
-                    lblStatus.setText("Paciente \"" + row.getNome() + "\" salvo no banco local.");
+                    view.atualizarPaciente();
+                    lblStatus.setText("Paciente \"" + row.getNome() + "\" salvo no banco local (" + row.getOrigemDados() + ").");
                     if (lblStatusPill != null) lblStatusPill.setText("Registros salvos");
                     setStatusBanner("ok");
                 } catch (Exception e) {
@@ -316,7 +378,21 @@ public class ImportacaoController {
                 }
             });
         } else {
-            view.setOnSalvarPaciente(row -> salvarManualEAtualizarEquipe(row.origem()));
+            view.setOnSalvarPaciente(row -> {
+                salvarManualEAtualizarEquipe(row.origem());
+                // Persiste também no banco local para não perder o complemento manual (Fase B/C).
+                if (persistenciaManual() != null) {
+                    try {
+                        persistenciaManual().salvarUm(row.origem());
+                        lblStatus.setText("Complemento de \"" + row.getNome() + "\" aplicado no cálculo, salvo e rastreado (" + row.getOrigemDados() + ").");
+                        if (lblStatusPill != null) lblStatusPill.setText("Registros salvos");
+                        setStatusBanner("ok");
+                    } catch (Exception e) {
+                        lblStatus.setText("Complemento aplicado no cálculo, mas falha ao salvar no banco local: " + e.getMessage());
+                        if (lblStatusPill != null) lblStatusPill.setText("Aviso");
+                    }
+                }
+            });
         }
 
         Runnable voltarLista = () -> executarRetornoSeguro(view, false);
@@ -324,12 +400,27 @@ public class ImportacaoController {
         view.setOnVoltarLista(voltarLista);
         view.setOnVoltarInicio(() -> executarRetornoSeguro(view, true));
 
-        // Mapeia todas as colunas manuais presentes na tabela, inclusive o bloco
-        // "Manual - Odonto" / "Data realização" (colOdontoData) e qualquer coluna adicional.
+        // Campos manuais que complementam/corrigem a evidência automática do CSV (entram no cálculo - C3).
         List<PreenchimentoManualView.CampoExtra> extras = List.of(
-                new PreenchimentoManualView.CampoExtra("odontoData", "Manual - Odonto • Data da realização", "DD/MM/AAAA")
+                new PreenchimentoManualView.CampoExtra("dumManual", "DUM (correção manual)", "AAAA-MM-DD ou DD/MM/AAAA"),
+                new PreenchimentoManualView.CampoExtra("dppManual", "DPP (correção manual)", "AAAA-MM-DD ou DD/MM/AAAA"),
+                new PreenchimentoManualView.CampoExtra("dataPrimeiraConsultaManual", "1ª consulta pré-natal (data) - critério A", "DD/MM/AAAA"),
+                new PreenchimentoManualView.CampoExtra("qtdConsultasAte12SemManual", "Qtd consultas até 12 sem (≤84 dias) - critério A", "Ex.: 1"),
+                new PreenchimentoManualView.CampoExtra("qtdConsultasPreNatalManual", "Qtd consultas pré-natal total - critério B", "Ex.: 7"),
+                new PreenchimentoManualView.CampoExtra("qtdPaManual", "Qtd aferições de PA - critério C", "Ex.: 7"),
+                new PreenchimentoManualView.CampoExtra("qtdPesoAlturaManual", "Qtd peso+altura (mesmo dia) - critério D", "Ex.: 7"),
+                new PreenchimentoManualView.CampoExtra("qtdVisitasAcsManual", "Qtd visitas ACS/TACS - critério E", "Ex.: 3"),
+                new PreenchimentoManualView.CampoExtra("dtpaManual", "dTpa (data da dose) - critério F", "DD/MM/AAAA ou texto do e-SUS"),
+                new PreenchimentoManualView.CampoExtra("sifilis1Manual", "Sífilis 1º tri (SIM/NAO) - critério G", "SIM"),
+                new PreenchimentoManualView.CampoExtra("hiv1Manual", "HIV 1º tri (SIM/NAO) - critério G", "SIM"),
+                new PreenchimentoManualView.CampoExtra("hepB1Manual", "Hepatite B 1º tri (SIM/NAO) - critério G", "SIM"),
+                new PreenchimentoManualView.CampoExtra("hepC1Manual", "Hepatite C 1º tri (SIM/NAO) - critério G", "SIM"),
+                new PreenchimentoManualView.CampoExtra("sifilis3Manual", "Sífilis 3º tri (SIM/NAO) - critério H", "SIM"),
+                new PreenchimentoManualView.CampoExtra("hiv3Manual", "HIV 3º tri (SIM/NAO) - critério H", "SIM"),
+                new PreenchimentoManualView.CampoExtra("qtdOdontoManual", "Qtd atendimento odontológico - critério K", "Ex.: 1"),
+                new PreenchimentoManualView.CampoExtra("odontoData", "Odonto • Data da realização (registro)", "DD/MM/AAAA")
         );
-        view.configurarCamposExtras("Outros / Extra", extras);
+        view.configurarCamposExtras("Complemento manual (cálculo)", extras);
         view.setDados(gestantes.stream().map(PreenchimentoManualView.GestanteRow::de).toList(),
                 selecionada != null ? PreenchimentoManualView.GestanteRow.de(selecionada) : null);
 
@@ -340,11 +431,31 @@ public class ImportacaoController {
         stage.setTitle("Gestão-APS - Preenchimento Manual" + (modoBanco ? " (Pacientes registrados)" : ""));
     }
 
+    private void atualizarKpisETabela() {
+        if (ultimoResumo == null) return;
+        preencherKpis(ultimoResumo);
+        tabela.refresh();
+    }
+
+    /** Persistência manual na sessão + recálculo do score/percentual/pendências da equipe (com override efetivo). */
+    private void salvarManualEAtualizarEquipe(GestanteLinhaVM linha) {
+        if (linha == null) return;
+        if (facade != null && ultimoCache != null) {
+            ultimoResumo = facade.aplicarOverrideManual(ultimoCache, linha, java.time.LocalDate.now());
+        } else {
+            linha.recalcularPendencias();
+        }
+        atualizarKpisETabela();
+        if (manualView != null) manualView.atualizarPaciente();
+    }
+
     /** Garante que o retorno à lista sempre ocorra, mesmo se o recálculo falhar. */
     private void executarRetornoSeguro(PreenchimentoManualView view, boolean irParaInicio) {
         try {
             view.salvarPendente();
-            atualizarKpisETabela();
+            if (ultimoResumo != null) {
+                preencher(ultimoResumo);
+            }
         } finally {
             if (irParaInicio) {
                 onVoltar();

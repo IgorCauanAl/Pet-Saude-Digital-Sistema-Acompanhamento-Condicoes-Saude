@@ -5,9 +5,17 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.property.IntegerProperty;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.BiConsumer;
+
 /** Linha mutável da tabela: dados automáticos (somente leitura) + campos manuais editáveis. */
 public class GestanteLinhaVM {
     private String pendenciasAutomaticas = "";
+    private final StringProperty origemDados = new SimpleStringProperty("CSV");
+    private final StringProperty rastreabilidade = new SimpleStringProperty("");
+    private final Map<String, String> baseAutomatica = new LinkedHashMap<>();
     // Automático
     private final StringProperty nome = new SimpleStringProperty();
     private final StringProperty cpfCns = new SimpleStringProperty();
@@ -78,6 +86,32 @@ public class GestanteLinhaVM {
     private final StringProperty visita3 = new SimpleStringProperty("");
     private final StringProperty odontoData = new SimpleStringProperty("");
 
+    // Overrides manuais que entram no cálculo (complementam/corrigem evidência do CSV)
+    private final StringProperty dumManual = new SimpleStringProperty("");
+    private final StringProperty dppManual = new SimpleStringProperty("");
+    private final StringProperty dtpaManual = new SimpleStringProperty("");
+    private final StringProperty sifilis1Manual = new SimpleStringProperty("");
+    private final StringProperty hiv1Manual = new SimpleStringProperty("");
+    private final StringProperty hepB1Manual = new SimpleStringProperty("");
+    private final StringProperty hepC1Manual = new SimpleStringProperty("");
+    private final StringProperty sifilis3Manual = new SimpleStringProperty("");
+    private final StringProperty hiv3Manual = new SimpleStringProperty("");
+    private final StringProperty qtdConsultasPreNatalManual = new SimpleStringProperty("");
+    private final StringProperty qtdConsultasAte12SemManual = new SimpleStringProperty("");
+    private final StringProperty dataPrimeiraConsultaManual = new SimpleStringProperty("");
+    private final StringProperty qtdPaManual = new SimpleStringProperty("");
+    private final StringProperty qtdPesoAlturaManual = new SimpleStringProperty("");
+    private final StringProperty qtdVisitasAcsManual = new SimpleStringProperty("");
+    private final StringProperty qtdOdontoManual = new SimpleStringProperty("");
+
+    private String qtdConsultasPreNatalAuto = "";
+    private String qtdConsultasAte12SemAuto = "";
+    private String dataUltimaConsultaAuto = "";
+    private String qtdPaAuto = "";
+    private String qtdPesoAlturaAuto = "";
+    private String qtdVisitasAcsAuto = "";
+    private String qtdOdontoAuto = "";
+
     public static GestanteLinhaVM from(GestanteResumoDTO dto) {
         GestanteLinhaVM v = new GestanteLinhaVM();
         v.nome.set(nz(dto.nome()));
@@ -99,9 +133,35 @@ public class GestanteLinhaVM {
         v.hiv3.set(nz(dto.hiv3Tri()));
         v.classificacao.set(nz(dto.classificacao()));
         v.percentual.set(String.format(java.util.Locale.ROOT, "%.1f", dto.percentualAtingido()));
-        v.pendenciasAutomaticas = nz(dto.pendencias());
+        String[] separados = separarAlertas(nz(dto.alertas()));
+        v.pendenciasAutomaticas = juntar(nz(dto.pendencias()), separados[0]);
+        v.rastreabilidade.set(separados[1]);
+        v.atualizarOrigemDados();
+        v.pontuacaoExibida = dto.pontuacaoObtida() + "/" + dto.pontuacaoMaxima();
         v.recalcularPendencias();
         return v;
+    }
+
+    /** Separa o texto de origem efetiva (rastreabilidade) dos demais alertas/pendências. */
+    private static String[] separarAlertas(String alertas) {
+        String origem = "";
+        String outros = "";
+        for (String parte : alertas.split(" \\| ")) {
+            String p = parte.trim();
+            if (p.isEmpty()) continue;
+            if (p.startsWith("Fonte efetiva:")) {
+                origem = juntar(origem, p);
+            } else {
+                outros = juntar(outros, p);
+            }
+        }
+        return new String[]{outros, origem};
+    }
+
+    private static String juntar(String a, String b) {
+        if (a == null || a.isBlank()) return nz(b);
+        if (b == null || b.isBlank()) return a;
+        return a + " | " + b;
     }
 
     /** Recalcula as pendências exibidas combinando critérios automáticos e observações manuais. */
@@ -138,6 +198,8 @@ public class GestanteLinhaVM {
     public StringProperty hiv3Property() { return hiv3; }
     public StringProperty classificacaoProperty() { return classificacao; }
     public StringProperty percentualProperty() { return percentual; }
+    public StringProperty origemDadosProperty() { return origemDados; }
+    public StringProperty rastreabilidadeProperty() { return rastreabilidade; }
     public StringProperty pendenciasProperty() { return pendencias; }
     public StringProperty pendenciasManuaisProperty() { return pendenciasManuais; }
 
@@ -205,4 +267,172 @@ public class GestanteLinhaVM {
         recalcularPendencias();
     }
     public String getPendencias() { return pendencias.get(); }
+    public String getOrigemDados() { return origemDados.get(); }
+    public String getRastreabilidade() { return rastreabilidade.get(); }
+    public void setRastreabilidade(String valor) {
+        rastreabilidade.set(nz(valor));
+        atualizarOrigemDados();
+    }
+
+    /** Rastreabilidade Fase C: origem efetiva (MANUAL / CSV / SEM EVIDÊNCIA) por campo. */
+    public void atualizarOrigemDados() {
+        int manuais = contarOverridesManuais();
+        boolean semEvidencia = rastreabilidade.get().contains("SEM EVIDÊNCIA");
+        if (manuais > 0) {
+            origemDados.set("MANUAL (" + manuais + ")" + (semEvidencia ? " + SEM EVID." : ""));
+        } else {
+            origemDados.set(semEvidencia ? "CSV + SEM EVID." : "CSV");
+        }
+    }
+
+    /** Snapshot dos valores automáticos (CSV) para comparar com o complemento manual na tela. */
+    public void registrarBaseAutomatica(br.gov.saude.esushelper.domain.model.GestanteAvaliacao base) {
+        baseAutomatica.clear();
+        if (base == null) return;
+        baseAutomatica.put("DUM", nz(base.dum()));
+        baseAutomatica.put("DPP", nz(base.dpp()));
+        baseAutomatica.put("dTpa", nz(base.dtpa()));
+        baseAutomatica.put("Consultas pré-natal", nz(base.qtdConsultasPreNatal()));
+        baseAutomatica.put("Consultas até 12 sem", nz(base.qtdConsultasAte12Sem()));
+        baseAutomatica.put("1ª consulta (data)", nz(base.dataUltimaConsultaPreNatal()));
+        baseAutomatica.put("PA (aferições)", nz(base.qtdAfericoesPa()));
+        baseAutomatica.put("Peso+altura", nz(base.qtdPesoAlturaMesmoDia()));
+        baseAutomatica.put("Visitas ACS", nz(base.qtdVisitasAcsTacs()));
+        baseAutomatica.put("Odonto", nz(base.qtdAtendOdonto()));
+        baseAutomatica.put("Sífilis 1º tri", nz(base.sifilis1Tri()));
+        baseAutomatica.put("HIV 1º tri", nz(base.hiv1Tri()));
+        baseAutomatica.put("HepB 1º tri", nz(base.hepB1Tri()));
+        baseAutomatica.put("HepC 1º tri", nz(base.hepC1Tri()));
+        baseAutomatica.put("Sífilis 3º tri", nz(base.sifilis3Tri()));
+        baseAutomatica.put("HIV 3º tri", nz(base.hiv3Tri()));
+    }
+
+    public Map<String, String> baseAutomatica() { return Collections.unmodifiableMap(baseAutomatica); }
+
+    /** Percorre os campos de override manual (rótulo, valor digitado). */
+    public void forEachOverrideManual(BiConsumer<String, String> consumidor) {
+        Map<String, StringProperty> campos = new LinkedHashMap<>();
+        campos.put("DUM", dumManual);
+        campos.put("DPP", dppManual);
+        campos.put("dTpa", dtpaManual);
+        campos.put("Consultas pré-natal", qtdConsultasPreNatalManual);
+        campos.put("Consultas até 12 sem", qtdConsultasAte12SemManual);
+        campos.put("1ª consulta (data)", dataPrimeiraConsultaManual);
+        campos.put("PA (aferições)", qtdPaManual);
+        campos.put("Peso+altura", qtdPesoAlturaManual);
+        campos.put("Visitas ACS", qtdVisitasAcsManual);
+        campos.put("Odonto", qtdOdontoManual);
+        campos.put("Sífilis 1º tri", sifilis1Manual);
+        campos.put("HIV 1º tri", hiv1Manual);
+        campos.put("HepB 1º tri", hepB1Manual);
+        campos.put("HepC 1º tri", hepC1Manual);
+        campos.put("Sífilis 3º tri", sifilis3Manual);
+        campos.put("HIV 3º tri", hiv3Manual);
+        campos.forEach((rotulo, prop) -> consumidor.accept(rotulo, nz(prop.get())));
+    }
+
+    public int contarOverridesManuais() {
+        final int[] total = {0};
+        forEachOverrideManual((rotulo, valor) -> { if (!valor.isBlank()) total[0]++; });
+        return total[0];
+    }
+
+    public boolean temOverrideManual() { return contarOverridesManuais() > 0; }
+
+    /** Limpa todos os overrides manuais, restaurando o cálculo exclusivamente automático (CSV). */
+    public void limparOverridesManuais() {
+        dumManual.set(""); dppManual.set(""); dtpaManual.set("");
+        sifilis1Manual.set(""); hiv1Manual.set(""); hepB1Manual.set(""); hepC1Manual.set("");
+        sifilis3Manual.set(""); hiv3Manual.set("");
+        qtdConsultasPreNatalManual.set(""); qtdConsultasAte12SemManual.set(""); dataPrimeiraConsultaManual.set("");
+        qtdPaManual.set(""); qtdPesoAlturaManual.set(""); qtdVisitasAcsManual.set(""); qtdOdontoManual.set("");
+        atualizarOrigemDados();
+    }
+
+    /** Comparativo legível: valor automático do CSV vs valor manual efetivo para campos complementados. */
+    public String getComparativoAutomatico() {
+        StringBuilder sb = new StringBuilder();
+        forEachOverrideManual((campo, manual) -> {
+            if (manual.isBlank()) return;
+            String auto = baseAutomatica.getOrDefault(campo, "");
+            if (auto.isBlank() || "-".equals(auto.trim())) auto = "sem evidência no CSV";
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(campo).append(": CSV=").append(auto).append(" → MANUAL=").append(manual);
+        });
+        return sb.toString().trim();
+    }
+
+    // Overrides manuais (complemento/correção do CSV) - entram no cálculo
+    public StringProperty dumManualProperty() { return dumManual; }
+    public StringProperty dppManualProperty() { return dppManual; }
+    public StringProperty dtpaManualProperty() { return dtpaManual; }
+    public StringProperty sifilis1ManualProperty() { return sifilis1Manual; }
+    public StringProperty hiv1ManualProperty() { return hiv1Manual; }
+    public StringProperty hepB1ManualProperty() { return hepB1Manual; }
+    public StringProperty hepC1ManualProperty() { return hepC1Manual; }
+    public StringProperty sifilis3ManualProperty() { return sifilis3Manual; }
+    public StringProperty hiv3ManualProperty() { return hiv3Manual; }
+    public StringProperty qtdConsultasPreNatalManualProperty() { return qtdConsultasPreNatalManual; }
+    public StringProperty qtdConsultasAte12SemManualProperty() { return qtdConsultasAte12SemManual; }
+    public StringProperty dataPrimeiraConsultaManualProperty() { return dataPrimeiraConsultaManual; }
+    public StringProperty qtdPaManualProperty() { return qtdPaManual; }
+    public StringProperty qtdPesoAlturaManualProperty() { return qtdPesoAlturaManual; }
+    public StringProperty qtdVisitasAcsManualProperty() { return qtdVisitasAcsManual; }
+    public StringProperty qtdOdontoManualProperty() { return qtdOdontoManual; }
+
+    public String getDumManual() { return nz(dumManual.get()); }
+    public String getDppManual() { return nz(dppManual.get()); }
+    public String getDtpaManual() { return nz(dtpaManual.get()); }
+    public String getSifilis1Manual() { return nz(sifilis1Manual.get()); }
+    public String getHiv1Manual() { return nz(hiv1Manual.get()); }
+    public String getHepB1Manual() { return nz(hepB1Manual.get()); }
+    public String getHepC1Manual() { return nz(hepC1Manual.get()); }
+    public String getSifilis3Manual() { return nz(sifilis3Manual.get()); }
+    public String getHiv3Manual() { return nz(hiv3Manual.get()); }
+    public String getQtdConsultasPreNatalManual() { return nz(qtdConsultasPreNatalManual.get()); }
+    public String getQtdConsultasAte12SemManual() { return nz(qtdConsultasAte12SemManual.get()); }
+    public String getDataPrimeiraConsultaManual() { return nz(dataPrimeiraConsultaManual.get()); }
+    public String getQtdPaManual() { return nz(qtdPaManual.get()); }
+    public String getQtdPesoAlturaManual() { return nz(qtdPesoAlturaManual.get()); }
+    public String getQtdVisitasAcsManual() { return nz(qtdVisitasAcsManual.get()); }
+    public String getQtdOdontoManual() { return nz(qtdOdontoManual.get()); }
+
+    public void setQtdConsultasPreNatalAuto(String v) { this.qtdConsultasPreNatalAuto = nz(v); }
+    public void setQtdConsultasAte12SemAuto(String v) { this.qtdConsultasAte12SemAuto = nz(v); }
+    public void setDataUltimaConsultaAuto(String v) { this.dataUltimaConsultaAuto = nz(v); }
+    public void setQtdPaAuto(String v) { this.qtdPaAuto = nz(v); }
+    public void setQtdPesoAlturaAuto(String v) { this.qtdPesoAlturaAuto = nz(v); }
+    public void setQtdVisitasAcsAuto(String v) { this.qtdVisitasAcsAuto = nz(v); }
+    public void setQtdOdontoAuto(String v) { this.qtdOdontoAuto = nz(v); }
+
+    /** Atualiza campos exibidos após reavaliação (estado efetivo = auto + manual). */
+    public void aplicarAvaliacao(br.gov.saude.esushelper.domain.model.GestanteAvaliacao g) {
+        if (g == null) return;
+        dum.set(nz(g.dum()));
+        dpp.set(nz(g.dpp()));
+        igSemanas.set(g.igSemanas() == null ? 0 : g.igSemanas());
+        statusCiclo.set(g.statusCiclo() == null ? "" : g.statusCiclo().name());
+        dtpa.set(nz(g.dtpa()));
+        sifilis1.set(nz(g.sifilis1Tri()));
+        hiv1.set(nz(g.hiv1Tri()));
+        hepB1.set(nz(g.hepB1Tri()));
+        hepC1.set(nz(g.hepC1Tri()));
+        sifilis3.set(nz(g.sifilis3Tri()));
+        hiv3.set(nz(g.hiv3Tri()));
+        pontuacaoExibida = g.pontuacaoObtida() + "/" + g.pontuacaoMaxima();
+        classificacao.set(g.classificacaoDesempenho() == null ? "" : g.classificacaoDesempenho().rotulo());
+        percentual.set(String.format(java.util.Locale.ROOT, "%.1f", g.percentualAtingido()));
+        String pendAuto = g.criterios().stream()
+                .filter(c -> c.statusAvaliacao() != null && "PENDENTE".equals(c.statusAvaliacao().name()))
+                .map(br.gov.saude.esushelper.domain.model.AvaliacaoCriterio::codigoCriterio)
+                .collect(java.util.stream.Collectors.joining(", "));
+        String[] separados = separarAlertas(String.join(" | ", g.alertas() == null ? java.util.List.of() : g.alertas()));
+        this.rastreabilidade.set(separados[1]);
+        this.pendenciasAutomaticas = juntar(pendAuto, separados[0]);
+        atualizarOrigemDados();
+        recalcularPendencias();
+    }
+
+    private String pontuacaoExibida = "";
+    public String getPontuacaoExibida() { return nz(pontuacaoExibida); }
 }

@@ -41,6 +41,14 @@ public final class PreenchimentoManualRepository {
             "c6_data", "c6_pa", "c6_peso", "c6_altura", "c6_profissional",
             "c7_data", "c7_pa", "c7_peso", "c7_altura", "c7_profissional",
             "visita1", "visita2", "visita3", "odonto_data",
+            // V3: overrides manuais com efeito no cálculo (C3)
+            "dum_manual", "dpp_manual", "dtpa_manual",
+            "sifilis1_manual", "hiv1_manual", "hep_b1_manual", "hep_c1_manual",
+            "sifilis3_manual", "hiv3_manual",
+            "qtd_consultas_pre_natal_manual", "qtd_consultas_12sem_manual", "data_primeira_consulta_manual",
+            "qtd_pa_manual", "qtd_peso_altura_manual", "qtd_visitas_acs_manual", "qtd_odonto_manual",
+            // V3/Fase C: origem efetiva rastreável
+            "rastreabilidade",
             COLUNA_ATUALIZACAO
     );
 

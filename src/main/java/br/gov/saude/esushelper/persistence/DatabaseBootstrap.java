@@ -15,7 +15,8 @@ public final class DatabaseBootstrap {
 
     private static final List<String> SCHEMA_RESOURCES = List.of(
             "db/migration/V1__init_schema.sql",
-            "db/migration/V2__preenchimento_manual.sql"
+            "db/migration/V2__preenchimento_manual.sql",
+            "db/migration/V3__overrides_manuais_criterios.sql"
     );
     private final ConnectionFactory connectionFactory;
 
@@ -35,7 +36,16 @@ public final class DatabaseBootstrap {
                     }
                     // Skip standalone PRAGMA/BEGIN/COMMIT when executed as script fragments; keep idempotent behavior.
                     // But our script contains them; executing is harmless. We'll execute non-empty statements.
-                    statement.execute(stmt);
+                    try {
+                        statement.execute(stmt);
+                    } catch (SQLException e) {
+                        String msg = e.getMessage() == null ? "" : e.getMessage().toLowerCase();
+                        // Migrações incrementais (ALTER TABLE ADD COLUMN) podem ser reaplicadas; ignora duplicidade.
+                        if (msg.contains("duplicate column name") || msg.contains("already exists")) {
+                            continue;
+                        }
+                        throw e;
+                    }
                 }
             }
         }

@@ -104,6 +104,7 @@ public final class PersistenciaManualService {
         colocar(m, "classificacao", v.classificacaoProperty());
         colocar(m, "percentual", v.percentualProperty());
         colocar(m, "pendencias_automaticas", v.getPendenciasAutomaticas());
+        colocar(m, "rastreabilidade", v.getRastreabilidade());
 
         // Campos manuais (todos os 41 campos da tela)
         colocar(m, "acs_responsavel", v.acsResponsavelProperty());
@@ -122,6 +123,24 @@ public final class PersistenciaManualService {
         colocar(m, "visita2", v.visita2Property());
         colocar(m, "visita3", v.visita3Property());
         colocar(m, "odonto_data", v.odontoDataProperty());
+
+        // Overrides manuais com efeito no cálculo
+        colocar(m, "dum_manual", v.dumManualProperty());
+        colocar(m, "dpp_manual", v.dppManualProperty());
+        colocar(m, "dtpa_manual", v.dtpaManualProperty());
+        colocar(m, "sifilis1_manual", v.sifilis1ManualProperty());
+        colocar(m, "hiv1_manual", v.hiv1ManualProperty());
+        colocar(m, "hep_b1_manual", v.hepB1ManualProperty());
+        colocar(m, "hep_c1_manual", v.hepC1ManualProperty());
+        colocar(m, "sifilis3_manual", v.sifilis3ManualProperty());
+        colocar(m, "hiv3_manual", v.hiv3ManualProperty());
+        colocar(m, "qtd_consultas_pre_natal_manual", v.qtdConsultasPreNatalManualProperty());
+        colocar(m, "qtd_consultas_12sem_manual", v.qtdConsultasAte12SemManualProperty());
+        colocar(m, "data_primeira_consulta_manual", v.dataPrimeiraConsultaManualProperty());
+        colocar(m, "qtd_pa_manual", v.qtdPaManualProperty());
+        colocar(m, "qtd_peso_altura_manual", v.qtdPesoAlturaManualProperty());
+        colocar(m, "qtd_visitas_acs_manual", v.qtdVisitasAcsManualProperty());
+        colocar(m, "qtd_odonto_manual", v.qtdOdontoManualProperty());
         return m;
     }
 
@@ -150,6 +169,7 @@ public final class PersistenciaManualService {
         v.classificacaoProperty().set(ler(m, "classificacao"));
         v.percentualProperty().set(ler(m, "percentual"));
         v.setPendenciasAutomaticas(ler(m, "pendencias_automaticas"));
+        v.setRastreabilidade(ler(m, "rastreabilidade"));
     }
 
     private static void aplicarManual(GestanteLinhaVM v, Map<String, String> m) {
@@ -169,6 +189,24 @@ public final class PersistenciaManualService {
         v.visita2Property().set(ler(m, "visita2"));
         v.visita3Property().set(ler(m, "visita3"));
         v.odontoDataProperty().set(ler(m, "odonto_data"));
+
+        v.dumManualProperty().set(ler(m, "dum_manual"));
+        v.dppManualProperty().set(ler(m, "dpp_manual"));
+        v.dtpaManualProperty().set(ler(m, "dtpa_manual"));
+        v.sifilis1ManualProperty().set(ler(m, "sifilis1_manual"));
+        v.hiv1ManualProperty().set(ler(m, "hiv1_manual"));
+        v.hepB1ManualProperty().set(ler(m, "hep_b1_manual"));
+        v.hepC1ManualProperty().set(ler(m, "hep_c1_manual"));
+        v.sifilis3ManualProperty().set(ler(m, "sifilis3_manual"));
+        v.hiv3ManualProperty().set(ler(m, "hiv3_manual"));
+        v.qtdConsultasPreNatalManualProperty().set(ler(m, "qtd_consultas_pre_natal_manual"));
+        v.qtdConsultasAte12SemManualProperty().set(ler(m, "qtd_consultas_12sem_manual"));
+        v.dataPrimeiraConsultaManualProperty().set(ler(m, "data_primeira_consulta_manual"));
+        v.qtdPaManualProperty().set(ler(m, "qtd_pa_manual"));
+        v.qtdPesoAlturaManualProperty().set(ler(m, "qtd_peso_altura_manual"));
+        v.qtdVisitasAcsManualProperty().set(ler(m, "qtd_visitas_acs_manual"));
+        v.qtdOdontoManualProperty().set(ler(m, "qtd_odonto_manual"));
+        v.atualizarOrigemDados();
     }
 
     private static void colocarConsulta(Map<String, String> m, int i,

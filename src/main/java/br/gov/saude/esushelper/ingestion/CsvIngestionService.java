@@ -28,6 +28,7 @@ public final class CsvIngestionService {
     private final Pattern equipePattern;
     private final Pattern listaTematicaPattern;
     private final Pattern dataGeracaoPattern;
+    private final Pattern dtpaPattern;
 
     public CsvIngestionService(CsvConfig config) {
         this.config = config;
@@ -37,6 +38,7 @@ public final class CsvIngestionService {
         this.equipePattern = Pattern.compile(config.regexEquipeIne());
         this.listaTematicaPattern = Pattern.compile(config.regexListaTematica());
         this.dataGeracaoPattern = Pattern.compile(config.regexDataGeracao());
+        this.dtpaPattern = Pattern.compile(config.dtpaRegex());
     }
 
     public CsvImportResult importar(Path arquivo) {
@@ -214,8 +216,134 @@ public final class CsvIngestionService {
             return "";
         }
         // Índices resolvidos pelo nome do cabeçalho são índices-base (alinhados ao cabeçalho).
-        // O offset dinâmico (deslocamento por vírgulas decimais) continua sendo aplicado pelo OffsetDetector.
-        return offsetDetector.valorComOffset(record, idx, offset);
+        // O offset dinâmico pode deslocar valores em algumas exportações (vírgulas decimais não escapadas),
+        // mas em outras o cabeçalho já está alinhado. Escolhemos o candidato que bate com o tipo esperado.
+        String v0 = OffsetDetector.safeGet(record, idx);
+        String v1 = offsetDetector.valorComOffset(record, idx, offset);
+        if (offset == 0 || v0.equals(v1)) {
+            return v0;
+        }
+        return escolherMelhorValor(chave, v0, v1, record, campos, offset);
+    }
+
+    private String escolherMelhorValor(String chave, String v0, String v1, CSVRecord record, Map<String, Integer> campos, int offset) {
+        // Heurística: se DUM está alinhada ao cabeçalho (v0 é data) mas o offset global foi detectado pela dTpa,
+        // o arquivo tem deslocamento "misto" (ex.: exportação real). Nesses casos, em empate de tipo, preferir v0.
+        // Se DUM só fica válida com offset (fixture legada), o arquivo é uniformemente deslocado: preferir v1.
+        boolean preferirOffsetEmEmpate = offsetPreferidoParaEmpate(record, campos, offset);
+        return switch (chave) {
+            case "dum", "dpp", "data-nascimento", "data-ultima-consulta-pre-natal" -> escolherData(v0, v1);
+            case "dtpa" -> escolherDtpa(v0, v1);
+            case "qtd-consultas-pre-natal", "qtd-consultas-ate-12-sem", "qtd-atend-odonto",
+                 "qtd-afericoes-pa", "qtd-peso-altura-mesmo-dia", "qtd-visitas-acs-tacs",
+                 "ig-dum-semanas", "ig-dum-dias" -> escolherInteiro(v0, v1, preferirOffsetEmEmpate);
+            case "sifilis-1-tri", "hiv-1-tri", "hepatite-b-1-tri", "hepatite-c-1-tri",
+                 "sifilis-3-tri", "hiv-3-tri" -> escolherSimNao(v0, v1, preferirOffsetEmEmpate);
+            default -> preferirNaoVazio(v0, v1);
+        };
+    }
+
+    private boolean offsetPreferidoParaEmpate(CSVRecord record, Map<String, Integer> campos, int offset) {
+        Integer idxDum = campos.get("dum");
+        if (idxDum == null) return true;
+        String dum0 = OffsetDetector.safeGet(record, idxDum);
+        String dum1 = offsetDetector.valorComOffset(record, idxDum, offset);
+        boolean dum0Data = pareceData(dum0);
+        boolean dum1Data = pareceData(dum1);
+        if (dum1Data && !dum0Data) return true;   // fixture: DUM só válida com offset
+        if (dum0Data && !dum1Data) return false;  // real: DUM válida alinhada ao cabeçalho
+        // ambos/neither: usa o sinal da dTpa (âncora)
+        Integer idxDtpa = campos.get("dtpa");
+        if (idxDtpa != null) {
+            String dtpa0 = OffsetDetector.safeGet(record, idxDtpa);
+            String dtpa1 = offsetDetector.valorComOffset(record, idxDtpa, offset);
+            boolean p0 = pareceDtpa(dtpa0);
+            boolean p1 = pareceDtpa(dtpa1);
+            if (p1 && !p0) return true;
+            if (p0 && !p1) return false;
+        }
+        return true;
+    }
+
+    private static String escolherData(String v0, String v1) {
+        boolean d0 = pareceData(v0);
+        boolean d1 = pareceData(v1);
+        if (d0 && !d1) return v0;
+        if (d1 && !d0) return v1;
+        if (d0) return v0; // ambos datas: prefere alinhado ao cabeçalho
+        return preferirNaoVazio(v0, v1);
+    }
+
+    private String escolherDtpa(String v0, String v1) {
+        boolean d0 = pareceDtpa(v0);
+        boolean d1 = pareceDtpa(v1);
+        if (d1 && !d0) return v1; // âncora de offset é a dTpa
+        if (d0 && !d1) return v0;
+        if (d1) return v1;
+        return preferirNaoVazio(v0, v1);
+    }
+
+    private static String escolherInteiro(String v0, String v1, boolean preferirOffsetEmEmpate) {
+        boolean c0 = pareceInteiroConcreto(v0);
+        boolean c1 = pareceInteiroConcreto(v1);
+        if (c0 && !c1) return v0;
+        if (c1 && !c0) return v1;
+        if (c0 && c1) return preferirOffsetEmEmpate ? v1 : v0;
+        boolean t0 = pareceInteiroOuVazio(v0);
+        boolean t1 = pareceInteiroOuVazio(v1);
+        if (t0 && !t1) return v0;
+        if (t1 && !t0) return v1;
+        return preferirNaoVazio(v0, v1);
+    }
+
+    private static String escolherSimNao(String v0, String v1, boolean preferirOffsetEmEmpate) {
+        boolean s0 = pareceSimNao(v0);
+        boolean s1 = pareceSimNao(v1);
+        if (s0 && !s1) return v0;
+        if (s1 && !s0) return v1;
+        if (s0 && s1) return preferirOffsetEmEmpate ? v1 : v0;
+        return preferirNaoVazio(v0, v1);
+    }
+
+    private static boolean pareceData(String v) {
+        if (v == null) return false;
+        String t = v.trim();
+        return t.matches("\\d{4}-\\d{2}-\\d{2}") || t.matches("\\d{2}/\\d{2}/\\d{4}");
+    }
+
+    private boolean pareceDtpa(String v) {
+        if (v == null) return false;
+        String t = v.trim();
+        if (t.isEmpty() || "-".equals(t)) return false;
+        return dtpaPattern.matcher(t).matches();
+    }
+
+    private static boolean pareceInteiroConcreto(String v) {
+        if (v == null) return false;
+        String t = v.trim();
+        if (t.isEmpty() || "-".equals(t)) return false;
+        if ("NAO_SE_APLICA".equalsIgnoreCase(t) || "SIM".equalsIgnoreCase(t) || "NAO".equalsIgnoreCase(t) || "NÃO".equalsIgnoreCase(t)) return true;
+        return t.matches("\\d+");
+    }
+
+    private static boolean pareceInteiroOuVazio(String v) {
+        if (v == null) return false;
+        String t = v.trim();
+        return t.isEmpty() || "-".equals(t) || pareceInteiroConcreto(t);
+    }
+
+    private static boolean pareceSimNao(String v) {
+        if (v == null) return false;
+        String t = v.trim();
+        if (t.isEmpty() || "-".equals(t)) return false;
+        return "SIM".equalsIgnoreCase(t) || "NAO".equalsIgnoreCase(t) || "NÃO".equalsIgnoreCase(t) || "NAO_SE_APLICA".equalsIgnoreCase(t);
+    }
+
+    private static String preferirNaoVazio(String v0, String v1) {
+        boolean e0 = v0 == null || v0.isBlank() || "-".equals(v0.trim());
+        boolean e1 = v1 == null || v1.isBlank() || "-".equals(v1.trim());
+        if (e0 && !e1) return v1;
+        return v0;
     }
 
     private static List<String> toList(CSVRecord record) {

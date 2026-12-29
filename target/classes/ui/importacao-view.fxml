@@ -114,6 +114,7 @@
                                         <TableColumn fx:id="colHiv3" text="HIV 3º tri" prefWidth="75"/>
                                         <TableColumn fx:id="colClassificacao" text="Classificação" prefWidth="95"/>
                                         <TableColumn fx:id="colPercentual" text="\%" prefWidth="60"/>
+                                        <TableColumn fx:id="colOrigem" text="Origem (CSV/manual)" prefWidth="150"/>
                                         <TableColumn fx:id="colPendencias" text="Pendências" prefWidth="200"/>
                                     </columns>
                                 </TableColumn>

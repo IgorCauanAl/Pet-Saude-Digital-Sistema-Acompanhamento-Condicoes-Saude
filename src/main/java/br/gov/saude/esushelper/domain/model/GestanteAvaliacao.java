@@ -29,6 +29,15 @@ public record GestanteAvaliacao(
         String hepC1Tri,
         String sifilis3Tri,
         String hiv3Tri,
+        // Evidências automáticas (CSV) para permitir recálculo com override manual
+        String qtdConsultasPreNatal,
+        String qtdConsultasAte12Sem,
+        String dataUltimaConsultaPreNatal,
+        String qtdAfericoesPa,
+        String qtdPesoAlturaMesmoDia,
+        String qtdVisitasAcsTacs,
+        String qtdAtendOdonto,
+        String mesesDesdeUltimoAtendimento,
         List<AvaliacaoCriterio> criterios,
         List<String> alertas
 ) {

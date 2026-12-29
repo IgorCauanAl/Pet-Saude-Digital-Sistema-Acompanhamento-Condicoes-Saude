@@ -36,7 +36,7 @@ class PersistenciaLoteServiceTest {
 
         AvaliacaoCriterio cA = new AvaliacaoCriterio("A", "Captação precoce", StatusAvaliacao.CONCLUIDO, 10, 10, "qtdConsultasAte12Sem=1", "ok");
         AvaliacaoCriterio cH = new AvaliacaoCriterio("H", "3º tri", StatusAvaliacao.AGUARDANDO_JANELA, 0, 9, "sifilis3=NAO_SE_APLICA", "aguardando");
-        GestanteAvaliacao g = new GestanteAvaliacao("Gestante 01", "00000000001", "70000000000001", "01/01/1990", "(75) 99999-0000", "01", "2025-10-01", "2026-07-08", 100, 14, "Habitual", StatusCicloGestacao.GESTANTE_ATIVA, "eSF_70", true, 10, 19, 52.63, ClassificacaoDesempenho.BOM, "{\"dum\":\"2025-10-01\"}", "-", "SIM", "SIM", "SIM", "SIM", "-", "-", List.of(cA, cH), List.of());
+        GestanteAvaliacao g = new GestanteAvaliacao("Gestante 01", "00000000001", "70000000000001", "01/01/1990", "(75) 99999-0000", "01", "2025-10-01", "2026-07-08", 100, 14, "Habitual", StatusCicloGestacao.GESTANTE_ATIVA, "eSF_70", true, 10, 19, 52.63, ClassificacaoDesempenho.BOM, "{\"dum\":\"2025-10-01\"}", "-", "SIM", "SIM", "SIM", "SIM", "-", "-", "7", "1", "2026-03-10", "7", "7", "3", "1", "0", List.of(cA, cH), List.of());
         ResultadoIndicador resultado = new ResultadoIndicador(TipoIndicador.GESTACAO_PUERPERIO, "PROCESSADO", "ok", "Equipe Teste", "0000123456", "eSF_70", 2, List.of(g), List.of());
 
         PersistenciaLoteService service = new PersistenciaLoteService(cfg);
@@ -74,7 +74,7 @@ class PersistenciaLoteServiceTest {
         // violação de UNIQUE duplicando critério (mesmo cidadao+tipo+codigo)
         AvaliacaoCriterio c1 = new AvaliacaoCriterio("A", "Captação", StatusAvaliacao.CONCLUIDO, 10, 10, "ev", "ok");
         AvaliacaoCriterio c2 = new AvaliacaoCriterio("A", "Captação duplicada", StatusAvaliacao.CONCLUIDO, 10, 10, "ev2", "ok2");
-        GestanteAvaliacao g = new GestanteAvaliacao("Gestante 01", "1", "2", "1990-01-01", "", "01", "2025-10-01", "2026-07-08", 100, 14, "Habitual", StatusCicloGestacao.GESTANTE_ATIVA, "eSF_70", true, 10, 10, 100.0, ClassificacaoDesempenho.OTIMO, "{}", "", "", "", "", "", "", "", List.of(c1, c2), List.of());
+        GestanteAvaliacao g = new GestanteAvaliacao("Gestante 01", "1", "2", "1990-01-01", "", "01", "2025-10-01", "2026-07-08", 100, 14, "Habitual", StatusCicloGestacao.GESTANTE_ATIVA, "eSF_70", true, 10, 10, 100.0, ClassificacaoDesempenho.OTIMO, "{}", "", "", "", "", "", "", "", "7","1","2026-03-10","7","7","3","1","0", List.of(c1, c2), List.of());
         ResultadoIndicador resultado = new ResultadoIndicador(TipoIndicador.GESTACAO_PUERPERIO, "PROCESSADO", "ok", "Equipe", "0000123456", "eSF_70", 2, List.of(g), List.of());
 
         PersistenciaLoteService service = new PersistenciaLoteService(cfg);

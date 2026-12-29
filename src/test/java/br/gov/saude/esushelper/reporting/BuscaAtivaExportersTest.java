@@ -16,7 +16,7 @@ class BuscaAtivaExportersTest {
     private ResultadoIndicador sample() {
         AvaliacaoCriterio pend = new AvaliacaoCriterio("B", ">=7 consultas", StatusAvaliacao.PENDENTE, 0, 9, "qtdConsultasPreNatal=5", "Faltam 2 consultas.");
         AvaliacaoCriterio ok = new AvaliacaoCriterio("A", "Captação precoce", StatusAvaliacao.CONCLUIDO, 10, 10, "qtdConsultasAte12Sem=1", "ok");
-        GestanteAvaliacao g = new GestanteAvaliacao("Gestante 01", "00000000001", "70000000000001", "1990-01-01", "(75) 99999-0000", "01", "2025-10-01", "2026-07-08", 100, 14, "Habitual", StatusCicloGestacao.GESTANTE_ATIVA, "eSF_70", true, 10, 19, 52.63, ClassificacaoDesempenho.BOM, "{}", "-", "SIM", "SIM", "SIM", "SIM", "-", "-", List.of(ok, pend), List.of());
+        GestanteAvaliacao g = new GestanteAvaliacao("Gestante 01", "00000000001", "70000000000001", "1990-01-01", "(75) 99999-0000", "01", "2025-10-01", "2026-07-08", 100, 14, "Habitual", StatusCicloGestacao.GESTANTE_ATIVA, "eSF_70", true, 10, 19, 52.63, ClassificacaoDesempenho.BOM, "{}", "-", "SIM", "SIM", "SIM", "SIM", "-", "-", "7","1","2026-03-10","7","7","3","1","0", List.of(ok, pend), List.of());
         return new ResultadoIndicador(TipoIndicador.GESTACAO_PUERPERIO, "PROCESSADO", "ok", "Equipe Teste", "0000123456", "eSF_70", 2, List.of(g), List.of());
     }
 

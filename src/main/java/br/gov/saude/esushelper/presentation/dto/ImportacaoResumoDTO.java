@@ -11,6 +11,7 @@ public record ImportacaoResumoDTO(
         String tipoEquipeAplicado,
         int offsetDetectado,
         int totalGestantes,
+        int totalAvaliadas,
         int pontuacaoEquipeObtida,
         int pontuacaoEquipeMaxima,
         double percentualEquipe,

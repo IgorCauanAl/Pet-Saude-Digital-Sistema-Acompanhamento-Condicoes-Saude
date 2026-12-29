@@ -27,17 +27,23 @@ public final class IndicadorFacade {
 
     private final IndicadorService indicadorService;
     private final PersistenciaManualService persistenciaManual;
+    private final AppConfig config;
     private final EquipeScoreService equipeScoreService = new EquipeScoreService();
     private final BuscaAtivaXlsxExporter xlsxExporter = new BuscaAtivaXlsxExporter();
     private final BuscaAtivaPdfExporter pdfExporter = new BuscaAtivaPdfExporter();
 
     public IndicadorFacade(IndicadorService indicadorService) {
-        this(indicadorService, null);
+        this(indicadorService, null, null);
     }
 
     public IndicadorFacade(IndicadorService indicadorService, PersistenciaManualService persistenciaManual) {
+        this(indicadorService, persistenciaManual, null);
+    }
+
+    public IndicadorFacade(IndicadorService indicadorService, PersistenciaManualService persistenciaManual, AppConfig config) {
         this.indicadorService = indicadorService;
         this.persistenciaManual = persistenciaManual;
+        this.config = config;
     }
 
     public PersistenciaManualService persistenciaManual() { return persistenciaManual; }
@@ -62,7 +68,7 @@ public final class IndicadorFacade {
         }
         PersistenciaLoteService persistencia = new PersistenciaLoteService(config);
         IndicadorService service = new IndicadorService(config, ingestion, factory, connectionFactory, persistencia);
-        return new IndicadorFacade(service, new PersistenciaManualService(connectionFactory));
+        return new IndicadorFacade(service, new PersistenciaManualService(connectionFactory), config);
     }
 
     public ImportacaoResumoDTO importarCsv(Path csvPath) {
@@ -92,6 +98,72 @@ public final class IndicadorFacade {
         return cache == null || cache.resultado == null ? null : toDto(cache.resultado);
     }
 
+    /**
+     * Reavalia uma gestante com overrides manuais (fase B): o manual complementa/corrige o CSV
+     * e o score/pendências passam a refletir o estado efetivo. Retorna o resumo recalculado.
+     */
+    public ImportacaoResumoDTO aplicarOverrideManual(ResultadoIndicadorCache cache,
+                                                     br.gov.saude.esushelper.presentation.dto.GestanteLinhaVM linha,
+                                                     java.time.LocalDate referencia) {
+        if (cache == null || cache.resultado == null || linha == null) {
+            return cache == null ? null : toDto(cache.resultado);
+        }
+        String chave = br.gov.saude.esushelper.persistence.repository.PreenchimentoManualRepository.chavePaciente(
+                linha.getCpfCns(), linha.getNome());
+        // Base SEMPRE automática (CSV/importação) para que o manual complemente/corrija sem se acumular.
+        br.gov.saude.esushelper.domain.model.GestanteAvaliacao base = cache.baseAutomaticaPorChave.get(chave);
+        if (base == null) base = encontrarBase(cache.resultado, linha);
+        if (base == null) return toDto(cache.resultado);
+        // Rastreabilidade Fase C: mantém o snapshot automático para comparar com o manual na tela.
+        linha.registrarBaseAutomatica(base);
+
+        br.gov.saude.esushelper.domain.indicadores.gestacao.GestanteManualOverrides overrides =
+                new br.gov.saude.esushelper.domain.indicadores.gestacao.GestanteManualOverrides(
+                        linha.getDumManual(), linha.getDppManual(), linha.getDtpaManual(),
+                        linha.getSifilis1Manual(), linha.getHiv1Manual(), linha.getHepB1Manual(), linha.getHepC1Manual(),
+                        linha.getSifilis3Manual(), linha.getHiv3Manual(),
+                        linha.getQtdConsultasPreNatalManual(), linha.getQtdConsultasAte12SemManual(), linha.getDataPrimeiraConsultaManual(),
+                        linha.getQtdPaManual(), linha.getQtdPesoAlturaManual(), linha.getQtdVisitasAcsManual(), linha.getQtdOdontoManual()
+                );
+
+        br.gov.saude.esushelper.domain.indicadores.gestacao.GestacaoPuerperioStrategy strategy =
+                new br.gov.saude.esushelper.domain.indicadores.gestacao.GestacaoPuerperioStrategy(configInterna());
+
+        java.time.LocalDate ref = referencia != null ? referencia : java.time.LocalDate.now();
+        br.gov.saude.esushelper.domain.model.GestanteAvaliacao reavaliada = strategy.reavaliarComOverrides(base, overrides, ref);
+
+        // substitui no cache (estado efetivo exibido/calculado), preservando a base automática original
+        java.util.List<br.gov.saude.esushelper.domain.model.GestanteAvaliacao> lista = cache.resultado.gestantes();
+        for (int i = 0; i < lista.size(); i++) {
+            br.gov.saude.esushelper.domain.model.GestanteAvaliacao g = lista.get(i);
+            if (mesmaGestante(g, linha)) {
+                lista.set(i, reavaliada);
+                break;
+            }
+        }
+        linha.aplicarAvaliacao(reavaliada);
+        return toDto(cache.resultado);
+    }
+
+    private br.gov.saude.esushelper.domain.model.GestanteAvaliacao encontrarBase(ResultadoIndicador r, br.gov.saude.esushelper.presentation.dto.GestanteLinhaVM linha) {
+        for (br.gov.saude.esushelper.domain.model.GestanteAvaliacao g : r.gestantes()) {
+            if (mesmaGestante(g, linha)) return g;
+        }
+        return null;
+    }
+
+    private boolean mesmaGestante(br.gov.saude.esushelper.domain.model.GestanteAvaliacao g, br.gov.saude.esushelper.presentation.dto.GestanteLinhaVM linha) {
+        String chaveBase = br.gov.saude.esushelper.persistence.repository.PreenchimentoManualRepository.chavePaciente(
+                notBlank(g.cpf()) ? g.cpf() : g.cns(), g.nome());
+        String chaveLinha = br.gov.saude.esushelper.persistence.repository.PreenchimentoManualRepository.chavePaciente(
+                linha.getCpfCns(), linha.getNome());
+        return chaveBase.equals(chaveLinha);
+    }
+
+    private AppConfig configInterna() {
+        return this.config;
+    }
+
     private ImportacaoResumoDTO toDto(ResultadoIndicador r) {
         EquipeScoreService.ScoreEquipe score = equipeScoreService.calcular(r.gestantes());
         List<GestanteResumoDTO> gestantes = r.gestantes().stream()
@@ -108,10 +180,11 @@ public final class IndicadorFacade {
                 r.tipoEquipeAplicado(),
                 r.offsetDetectado(),
                 r.gestantes().size(),
+                score.totalAvaliadas(),
                 score.pontuacaoObtida(),
                 score.pontuacaoMaxima(),
                 score.percentual(),
-                score.classificacao().name(),
+                score.classificacao().rotulo(),
                 gestantes,
                 r.avisos()
         );
@@ -132,7 +205,7 @@ public final class IndicadorFacade {
                 nz(g.sifilis1Tri()), nz(g.hiv1Tri()), nz(g.hepB1Tri()), nz(g.hepC1Tri()),
                 nz(g.sifilis3Tri()), nz(g.hiv3Tri()),
                 g.pontuacaoObtida(), g.pontuacaoMaxima(), g.percentualAtingido(),
-                g.classificacaoDesempenho() == null ? "" : g.classificacaoDesempenho().name(),
+                g.classificacaoDesempenho() == null ? "" : g.classificacaoDesempenho().rotulo(),
                 pendencias, alertas
         );
     }
@@ -141,5 +214,20 @@ public final class IndicadorFacade {
     private static boolean notBlank(String s) { return s != null && !s.trim().isEmpty(); }
 
     public record ResultadoComResumo(ImportacaoResumoDTO resumo, ResultadoIndicadorCache cache) {}
-    public static final class ResultadoIndicadorCache { final ResultadoIndicador resultado; public ResultadoIndicadorCache(ResultadoIndicador resultado) { this.resultado = resultado; } }
+    public static final class ResultadoIndicadorCache {
+        final ResultadoIndicador resultado;
+        final java.util.Map<String, br.gov.saude.esushelper.domain.model.GestanteAvaliacao> baseAutomaticaPorChave = new java.util.HashMap<>();
+        public ResultadoIndicadorCache(ResultadoIndicador resultado) {
+            this.resultado = resultado;
+            if (resultado != null && resultado.gestantes() != null) {
+                for (br.gov.saude.esushelper.domain.model.GestanteAvaliacao g : resultado.gestantes()) {
+                    baseAutomaticaPorChave.put(chave(g), g);
+                }
+            }
+        }
+        static String chave(br.gov.saude.esushelper.domain.model.GestanteAvaliacao g) {
+            return br.gov.saude.esushelper.persistence.repository.PreenchimentoManualRepository.chavePaciente(
+                    (g.cpf() != null && !g.cpf().isBlank()) ? g.cpf() : g.cns(), g.nome());
+        }
+    }
 }

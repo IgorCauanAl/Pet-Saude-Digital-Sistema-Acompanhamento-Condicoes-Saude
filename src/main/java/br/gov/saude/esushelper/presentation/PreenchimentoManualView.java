@@ -64,6 +64,12 @@ public class PreenchimentoManualView extends BorderPane {
         public String getDpp() { return origem.getDpp(); }
         public String getIgSemanas() { return origem.getIgSemanas(); }
         public String getRisco() { return origem.getRisco(); }
+        public String getOrigemDados() { return origem.getOrigemDados(); }
+        public String getRastreabilidade() { return origem.getRastreabilidade(); }
+        public String getComparativoAutomatico() { return origem.getComparativoAutomatico(); }
+        public String getPendenciasEfetivas() { return origem.getPendencias(); }
+        public boolean temOverrideManual() { return origem.temOverrideManual(); }
+        public void limparOverridesManuais() { origem.limparOverridesManuais(); }
 
         public String getAcsResponsavel() { return origem.acsResponsavelProperty().get(); }
         public void setAcsResponsavel(String v) { origem.acsResponsavelProperty().set(v); }
@@ -158,6 +164,7 @@ public class PreenchimentoManualView extends BorderPane {
     private final TextField txtBuscaPaciente = new TextField();
     private final Button chipTodas = new Button("Todas");
     private final Button chipPendentes = new Button("Com pendências");
+    private final Button chipManuais = new Button("Com complemento manual");
     private final ListView<GestanteRow> listViewPacientes = new ListView<>(listaFiltrada);
     private final Label lblContagemSidebar = new Label("0 pacientes");
 
@@ -170,7 +177,9 @@ public class PreenchimentoManualView extends BorderPane {
     private final Label lblPacienteNome = new Label("—");
     private final Label lblPacienteMeta = new Label("CPF/CNS: — | Microárea: — | Telefone: —");
     private final Label lblPacienteCiclo = new Label("DPP: — | IG: — | Risco: —");
+    private final Label lblOrigemBadge = new Label("CSV");
     private final Label lblClassificacaoBadge = new Label("—");
+    private final Label lblPontuacao = new Label("Score: 0/0");
     private final Label lblPct = new Label("0,0%");
     private final ProgressBar barraProgresso = new ProgressBar(0);
 
@@ -186,6 +195,9 @@ public class PreenchimentoManualView extends BorderPane {
     private final Node painelVisitas;
     private final VBox containerCamposExtras = new VBox(12);
     private final Node painelExtras;
+    private final Label lblRastreabilidade = new Label("—");
+    private final Label lblComparativoAuto = new Label("—");
+    private final Button btnLimparManual = new Button("Limpar complemento manual");
 
     // Campos de formulario
     private final TextField txtAcs = criarCampo("Nome do ACS responsável");
@@ -211,6 +223,7 @@ public class PreenchimentoManualView extends BorderPane {
     // Estado
     private GestanteRow pacienteAtual;
     private boolean apenasPendentes = false;
+    private boolean apenasManuais = false;
     private boolean carregandoFormulario = false;
     private boolean dirty = false;
 
@@ -315,6 +328,7 @@ public class PreenchimentoManualView extends BorderPane {
         salvarSeDirty(false);
         txtBuscaPaciente.clear();
         apenasPendentes = false;
+        apenasManuais = false;
         atualizarEstiloChips();
 
         List<GestanteRow> registros = pacientes != null ? pacientes : Collections.emptyList();
@@ -324,6 +338,14 @@ public class PreenchimentoManualView extends BorderPane {
 
     public void salvarPendente() {
         salvarSeDirty(false);
+    }
+
+    /** Atualiza cabeçalho, badges, filtros e rastreabilidade após recálculo externo (override manual). */
+    public void atualizarPaciente() {
+        if (pacienteAtual == null) return;
+        GestanteRow alvo = pacienteAtual;
+        reaplicarFiltro(alvo);
+        if (pacienteAtual != null) carregarFormulario(pacienteAtual);
     }
 
     private HBox criarTopbar() {
@@ -422,6 +444,7 @@ public class PreenchimentoManualView extends BorderPane {
         chipTodas.setMinWidth(Region.USE_PREF_SIZE);
         chipTodas.setOnAction(e -> {
             apenasPendentes = false;
+            apenasManuais = false;
             atualizarEstiloChips();
             reaplicarFiltro(pacienteAtual);
         });
@@ -430,11 +453,21 @@ public class PreenchimentoManualView extends BorderPane {
         chipPendentes.setMinWidth(Region.USE_PREF_SIZE);
         chipPendentes.setOnAction(e -> {
             apenasPendentes = true;
+            apenasManuais = false;
             atualizarEstiloChips();
             reaplicarFiltro(pacienteAtual);
         });
 
-        HBox chips = new HBox(6, chipTodas, chipPendentes);
+        chipManuais.getStyleClass().add("btn-chip");
+        chipManuais.setMinWidth(Region.USE_PREF_SIZE);
+        chipManuais.setOnAction(e -> {
+            apenasPendentes = false;
+            apenasManuais = true;
+            atualizarEstiloChips();
+            reaplicarFiltro(pacienteAtual);
+        });
+
+        HBox chips = new HBox(6, chipTodas, chipPendentes, chipManuais);
         chips.setAlignment(Pos.CENTER_LEFT);
 
         VBox header = new VBox(10, titulo, searchBox, chips);
@@ -446,6 +479,7 @@ public class PreenchimentoManualView extends BorderPane {
             private final Label lblNome = new Label();
             private final Label lblMeta = new Label();
             private final Label lblBadge = new Label();
+            private final Label lblOrigem = new Label();
             private final Label lblItemPct = new Label();
             private final HBox linhaRodape = new HBox(6);
             private final Region spacer = new Region();
@@ -455,10 +489,11 @@ public class PreenchimentoManualView extends BorderPane {
                 lblNome.getStyleClass().add("patient-item-nome");
                 lblNome.setMaxWidth(Double.MAX_VALUE);
                 lblMeta.getStyleClass().add("patient-item-meta");
+                lblOrigem.getStyleClass().add("badge");
                 lblItemPct.getStyleClass().add("patient-item-meta");
                 HBox.setHgrow(spacer, Priority.ALWAYS);
                 linhaRodape.setAlignment(Pos.CENTER_LEFT);
-                linhaRodape.getChildren().addAll(lblBadge, spacer, lblItemPct);
+                linhaRodape.getChildren().addAll(lblBadge, lblOrigem, spacer, lblItemPct);
                 card.getStyleClass().add("patient-card-item");
                 card.getChildren().addAll(lblNome, lblMeta, linhaRodape);
                 setContentDisplay(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY);
@@ -475,7 +510,7 @@ public class PreenchimentoManualView extends BorderPane {
                 lblMeta.setText("Microárea: " + safeOrDefault(item.getMicroarea(), "—")
                         + "  •  " + safeOrDefault(item.getCpfCns(), "—"));
 
-                boolean temPendencia = !safe(item.getPendencias()).isBlank();
+                boolean temPendencia = !safe(item.getPendenciasEfetivas()).isBlank();
                 if (temPendencia) {
                     lblBadge.setText("Pendente");
                     lblBadge.getStyleClass().setAll("badge", "badge-alerta");
@@ -484,6 +519,10 @@ public class PreenchimentoManualView extends BorderPane {
                     lblBadge.setText(clf);
                     lblBadge.getStyleClass().setAll("badge", classeBadge(clf));
                 }
+
+                String origem = safeOrDefault(item.getOrigemDados(), "CSV");
+                lblOrigem.setText(origem);
+                lblOrigem.getStyleClass().setAll("badge", classeOrigemBadge(origem));
 
                 String pct = safeOrDefault(item.getPercentual(), "0,0%");
                 lblItemPct.setText(pct.endsWith("%") ? pct : pct + "%");
@@ -514,7 +553,10 @@ public class PreenchimentoManualView extends BorderPane {
         barraProgresso.getStyleClass().add("mini-progress");
         barraProgresso.setPrefWidth(130);
 
-        HBox badgesDireita = new HBox(8, lblClassificacaoBadge, lblPct);
+        lblOrigemBadge.getStyleClass().add("badge");
+        lblPontuacao.getStyleClass().add("kpi-label");
+
+        HBox badgesDireita = new HBox(6, lblOrigemBadge, lblClassificacaoBadge, lblPontuacao, lblPct);
         badgesDireita.setAlignment(Pos.CENTER_RIGHT);
         VBox infoDireita = new VBox(6, badgesDireita, barraProgresso);
         infoDireita.setAlignment(Pos.CENTER_RIGHT);
@@ -659,17 +701,41 @@ public class PreenchimentoManualView extends BorderPane {
     }
 
     private Node construirPainelExtras() {
-        Label titulo = new Label("Campos adicionais");
+        Label titulo = new Label("Complemento manual (entra no cálculo)");
         titulo.getStyleClass().add("section-title");
-        Label desc = new Label("Registros complementares vinculados ao indicador (ex.: bloco extra do CSV/planilha).");
+        Label desc = new Label("Use quando o e-SUS/CSV não trouxe evidência (limitação de registro). O valor manual prevalece sobre o automático, é salvo no banco local e recalcula o score. Deixe em branco para manter o valor automático.");
         desc.getStyleClass().add("page-subtitle");
+        desc.setWrapText(true);
+
+        Label avisoOrigem = new Label("Origem/auditoria: ao salvar, a origem efetiva fica registrada (MANUAL/CSV/SEM EVIDÊNCIA) e o recálculo é auditado localmente (LGPD).");
+        avisoOrigem.getStyleClass().add("page-subtitle");
+        avisoOrigem.setWrapText(true);
+
+        Label tituloRastreio = new Label("Rastreabilidade (origem efetiva e valor automático do CSV)");
+        tituloRastreio.getStyleClass().add("consulta-row-title");
+        lblRastreabilidade.getStyleClass().add("page-subtitle");
+        lblRastreabilidade.setWrapText(true);
+        lblComparativoAuto.getStyleClass().add("kpi-label");
+        lblComparativoAuto.setWrapText(true);
+        btnLimparManual.getStyleClass().add("btn-ghost");
+        btnLimparManual.setMinWidth(Region.USE_PREF_SIZE);
+        btnLimparManual.setOnAction(e -> {
+            if (pacienteAtual == null) return;
+            pacienteAtual.limparOverridesManuais();
+            inputsExtras.forEach((chave, tf) -> { if (!"odontoData".equals(chave)) tf.clear(); });
+            salvarSeDirty(true);
+        });
+
+        VBox cardRastreabilidade = new VBox(8, tituloRastreio, lblRastreabilidade, lblComparativoAuto, btnLimparManual);
+        cardRastreabilidade.getStyleClass().add("consulta-row-card");
+        cardRastreabilidade.setPadding(new Insets(12));
 
         Label placeholder = new Label(
                 "Conecte os campos extras do modelo atual via configurarCamposExtras(...).");
         placeholder.getStyleClass().add("page-subtitle");
         containerCamposExtras.getChildren().setAll(placeholder);
 
-        VBox card = new VBox(14, new VBox(2, titulo, desc), containerCamposExtras);
+        VBox card = new VBox(10, new VBox(2, titulo, desc), avisoOrigem, cardRastreabilidade, containerCamposExtras);
         card.getStyleClass().add("form-section-card");
         card.setPadding(new Insets(16));
         return envolverEmPadding(card);
@@ -771,6 +837,16 @@ public class PreenchimentoManualView extends BorderPane {
             lblClassificacaoBadge.setText(clf);
             lblClassificacaoBadge.getStyleClass().setAll("badge", classeBadge(clf));
 
+            String origem = safeOrDefault(row.getOrigemDados(), "CSV");
+            lblOrigemBadge.setText(origem);
+            lblOrigemBadge.getStyleClass().setAll("badge", classeOrigemBadge(origem));
+            lblPontuacao.setText("Score: " + safeOrDefault(row.origem().getPontuacaoExibida(), "0/0"));
+            lblRastreabilidade.setText(safeOrDefault(row.getRastreabilidade(),
+                    "Sem registro de origem efetiva (importação automática do CSV)."));
+            lblComparativoAuto.setText(safeOrDefault(row.getComparativoAutomatico(),
+                    "Nenhum campo complementado manualmente."));
+            btnLimparManual.setDisable(!row.temOverrideManual());
+
             String pctTexto = safeOrDefault(row.getPercentual(), "0,0%");
             lblPct.setText(pctTexto.endsWith("%") ? pctTexto : pctTexto + "%");
             barraProgresso.setProgress(parsePercentual(pctTexto));
@@ -816,8 +892,9 @@ public class PreenchimentoManualView extends BorderPane {
                     || safe(row.getNome()).toLowerCase(Locale.ROOT).contains(termo)
                     || safe(row.getCpfCns()).toLowerCase(Locale.ROOT).contains(termo)
                     || safe(row.getMicroarea()).toLowerCase(Locale.ROOT).contains(termo);
-            boolean matchPendencia = !apenasPendentes || !safe(row.getPendencias()).isBlank();
-            return matchBusca && matchPendencia;
+            boolean matchPendencia = !apenasPendentes || !safe(row.getPendenciasEfetivas()).isBlank();
+            boolean matchManual = !apenasManuais || row.temOverrideManual();
+            return matchBusca && matchPendencia && matchManual;
         });
 
         int total = listaFiltrada.size();
@@ -891,7 +968,9 @@ public class PreenchimentoManualView extends BorderPane {
     private void atualizarEstiloChips() {
         chipTodas.getStyleClass().setAll("btn-chip");
         chipPendentes.getStyleClass().setAll("btn-chip");
-        (apenasPendentes ? chipPendentes : chipTodas).getStyleClass().add("btn-chip-ativo");
+        chipManuais.getStyleClass().setAll("btn-chip");
+        Button ativo = apenasManuais ? chipManuais : (apenasPendentes ? chipPendentes : chipTodas);
+        ativo.getStyleClass().add("btn-chip-ativo");
     }
 
     private void configurarBotaoAba(Button botao, Node painel) {
@@ -981,8 +1060,16 @@ public class PreenchimentoManualView extends BorderPane {
             case "NAO", "NÃO" -> "badge-erro";
             case "SUFICIENTE" -> "badge-alerta";
             case "REGULAR" -> "badge-info";
+            case "NÃO AVALIADO", "NAO AVALIADO" -> "badge-neutro";
             default -> "badge-neutro";
         };
+    }
+
+    private static String classeOrigemBadge(String valor) {
+        String v = safe(valor).toUpperCase(Locale.ROOT);
+        if (v.contains("MANUAL")) return "badge-alerta";
+        if (v.contains("SEM EVID")) return "badge-info";
+        return "badge-neutro";
     }
 
     private static double parsePercentual(String v) {
